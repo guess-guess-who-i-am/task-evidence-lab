@@ -1,0 +1,161 @@
+# 代码修复测试记录：日志摘要与成功声明核对
+
+Code test evidence: TAP and Node test summary consistency
+
+核心版本 1.1.0，站点修订 1.1.0-site.2。
+
+复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
+
+## 需要什么输入
+
+使用 kind=code、schemaVersion=1、synthetic 布尔值和 record。record.source 区分 self_report 与 execution_record；只自报成功始终是 needs_evidence。
+
+execution_record 需要 task、command、environment、exitCode、log、tests.passed、tests.failed 和 claimedOutcome。logFormat 可选 tap 或 node-test；精确字段与类型以 schema.md 为准。
+
+## 怎样判断
+
+TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对应 ℹ tests N、ℹ pass N、ℹ fail N。总计需要与通过、失败、取消、跳过和待办之和一致。工具只解析已列明格式。
+
+识别出失败、取消、非零退出或计数矛盾时为 fail。无法识别的日志格式和不完整摘要为 needs_evidence，不能凭成功声明变成 pass。记录字段齐全且摘要一致、通过数大于零、失败与取消为零、退出码零、声明 passed 时，才是记录规则 pass。
+
+## 适用范围与反例
+
+适合在交付审核前找出成功声明和测试记录之间的矛盾。未知框架日志应保留证据不足，不自动改写为 TAP。
+
+日志可以被伪造；即使记录 pass，也未证明日志属于该命令、补丁正确或覆盖充分。完整 TAP 语法、任意框架解析和真实程序执行不属于当前功能。
+
+## 可复算的合成输入与报告
+
+### 合成代码：失败TAP与成功字段矛盾
+
+[在工具中载入此样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#code-log-contradiction)。预期记录状态 fail。
+
+输入：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "code",
+  "synthetic": true,
+  "record": {
+    "source": "execution_record",
+    "task": "合成矛盾记录",
+    "command": "node --test",
+    "environment": "synthetic-node",
+    "exitCode": 0,
+    "log": "# tests 1\n# pass 0\n# fail 1",
+    "tests": {
+      "passed": 1,
+      "failed": 0
+    },
+    "claimedOutcome": "passed"
+  }
+}
+```
+
+实际记录报告：
+
+```json
+{
+  "version": "1.1.0",
+  "status": "fail",
+  "summary": "给定记录存在规则冲突或记录了失败。",
+  "checks": [
+    {
+      "code": "code.log_failure",
+      "status": "fail",
+      "message": "日志摘要记录失败或取消的测试。"
+    },
+    {
+      "code": "code.counts_mismatch",
+      "status": "fail",
+      "message": "日志通过/失败计数与tests字段矛盾。"
+    },
+    {
+      "code": "code.outcome_conflict",
+      "status": "fail",
+      "message": "失败日志与成功退出码或通过声明矛盾。"
+    },
+    {
+      "code": "code.log_no_pass",
+      "status": "needs_evidence",
+      "message": "日志没有通过测试记录。"
+    },
+    {
+      "code": "code.log_parsed",
+      "status": "pass",
+      "message": "已解析给定日志的测试汇总；未执行测试或认证日志来源。"
+    },
+    {
+      "code": "code.boundary",
+      "status": "pass",
+      "message": "只核对支持格式的日志摘要、计数与声明；未独立执行或认证。"
+    }
+  ],
+  "limits": [
+    "仅核对用户给定记录；未独立执行程序、访问来源、认证记录或验证事实。",
+    "pass 仅表示输入记录符合本工具规则，不代表真实任务成功。",
+    "不运行命令或测试；execution_record 也是用户提供的未认证执行记录，self_report 不能证明测试通过。"
+  ]
+}
+```
+
+### 合成代码：未知日志不能核通过
+
+[在工具中载入此样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#code-unknown-log)。预期记录状态 needs_evidence。
+
+输入：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "code",
+  "synthetic": true,
+  "record": {
+    "source": "execution_record",
+    "task": "合成未知格式",
+    "command": "node --test",
+    "environment": "synthetic-node",
+    "exitCode": 0,
+    "log": "Everything looks good",
+    "tests": {
+      "passed": 1,
+      "failed": 0
+    },
+    "claimedOutcome": "passed"
+  }
+}
+```
+
+实际记录报告：
+
+```json
+{
+  "version": "1.1.0",
+  "status": "needs_evidence",
+  "summary": "给定记录缺少必要条件或仅为自报，证据不足。",
+  "checks": [
+    {
+      "code": "code.log_unrecognized",
+      "status": "needs_evidence",
+      "message": "日志不是完整且唯一的受支持测试摘要；未知、截断或重复格式不能核为通过。"
+    },
+    {
+      "code": "code.boundary",
+      "status": "pass",
+      "message": "只核对支持格式的日志摘要、计数与声明；未独立执行或认证。"
+    }
+  ],
+  "limits": [
+    "仅核对用户给定记录；未独立执行程序、访问来源、认证记录或验证事实。",
+    "pass 仅表示输入记录符合本工具规则，不代表真实任务成功。",
+    "不运行命令或测试；execution_record 也是用户提供的未认证执行记录，self_report 不能证明测试通过。"
+  ]
+}
+```
+
+## 字段、源码与其他用途
+
+[运行工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [完整字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [公开仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [README](https://guess-guess-who-i-am.github.io/task-evidence-lab/README.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
+
+[代码修复测试记录：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html) · [合成医疗预约流程：号源、重复占号与失败误报核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html) · [文献引用记录：证据 ID、精确引文与人工标签核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)

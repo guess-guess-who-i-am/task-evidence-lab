@@ -1,0 +1,150 @@
+# 文献引用记录：证据 ID、精确引文与人工标签核对
+
+Citation support records: evidence IDs, exact quotes and human support labels
+
+核心版本 1.1.0，站点修订 1.1.0-site.2。
+
+整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
+
+## 需要什么输入
+
+使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。
+
+supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户给定证据，reviewer 是用户给定记录；工具不联网核实原文或审核者身份。
+
+## 怎样判断
+
+evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。
+
+缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。
+
+## 适用范围与反例
+
+适合在人工审稿前发现缺失来源、错粘引文和未审核的记录。它提供逐项检查报告，保留 limits，方便继续人工核对。
+
+即使 statement 与原文相反，只要精确引文存在并被人标为 supported，仍可能通过结构规则。工具未判断语义蕴含、研究结论、论文真伪或因果关系，不能称为自动事实核查。
+
+## 可复算的合成输入与报告
+
+### 合成引用：引文未出现在给定原文
+
+[在工具中载入此样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#citation-wrong-quote)。预期记录状态 fail。
+
+输入：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "citation",
+  "synthetic": true,
+  "record": {
+    "evidence": [
+      {
+        "id": "E1",
+        "text": "Synthetic sample: 20 tasks."
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "statement": "合成样本100个任务。",
+        "evidenceId": "E1",
+        "quote": "100 tasks",
+        "supportLabel": "supported",
+        "reviewer": "synthetic-reviewer-A"
+      }
+    ]
+  }
+}
+```
+
+实际记录报告：
+
+```json
+{
+  "version": "1.1.0",
+  "status": "fail",
+  "summary": "给定记录存在规则冲突或记录了失败。",
+  "checks": [
+    {
+      "code": "citation.quote_mismatch",
+      "status": "fail",
+      "message": "引文不是给定原文的精确连续子串。"
+    },
+    {
+      "code": "citation.boundary",
+      "status": "pass",
+      "message": "精确子串匹配不是语义支持判断；人工标签仅按输入记录保留，未认证其真实性。"
+    }
+  ],
+  "limits": [
+    "仅核对用户给定记录；未独立执行程序、访问来源、认证记录或验证事实。",
+    "pass 仅表示输入记录符合本工具规则，不代表真实任务成功。",
+    "仅核对给定证据ID、精确引文及人工支持标签；不自动判断论文真伪、来源真实性或语义蕴含，人工标签也未独立复核。"
+  ]
+}
+```
+
+### 合成引用：缺人工支持标签
+
+[在工具中载入此样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#citation-missing-label)。预期记录状态 needs_evidence。
+
+输入：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "citation",
+  "synthetic": true,
+  "record": {
+    "evidence": [
+      {
+        "id": "E1",
+        "text": "Synthetic sample: 20 tasks."
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "statement": "合成样本20个任务。",
+        "evidenceId": "E1",
+        "quote": "20 tasks",
+        "reviewer": "synthetic-reviewer-A"
+      }
+    ]
+  }
+}
+```
+
+实际记录报告：
+
+```json
+{
+  "version": "1.1.0",
+  "status": "needs_evidence",
+  "summary": "给定记录缺少必要条件或仅为自报，证据不足。",
+  "checks": [
+    {
+      "code": "record.claims[0].supportLabel.missing",
+      "status": "needs_evidence",
+      "message": "record.claims[0].supportLabel 缺失。"
+    },
+    {
+      "code": "citation.boundary",
+      "status": "pass",
+      "message": "精确子串匹配不是语义支持判断；人工标签仅按输入记录保留，未认证其真实性。"
+    }
+  ],
+  "limits": [
+    "仅核对用户给定记录；未独立执行程序、访问来源、认证记录或验证事实。",
+    "pass 仅表示输入记录符合本工具规则，不代表真实任务成功。",
+    "仅核对给定证据ID、精确引文及人工支持标签；不自动判断论文真伪、来源真实性或语义蕴含，人工标签也未独立复核。"
+  ]
+}
+```
+
+## 字段、源码与其他用途
+
+[运行工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [完整字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [公开仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [README](https://guess-guess-who-i-am.github.io/task-evidence-lab/README.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
+
+[代码修复测试记录：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html) · [合成医疗预约流程：号源、重复占号与失败误报核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html) · [文献引用记录：证据 ID、精确引文与人工标签核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)

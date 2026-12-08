@@ -1,7 +1,23 @@
-# TaskEvidence Lab
+# TaskEvidence Lab · 任务证据实验室
 
-Version 1.1.0. Check supplied task records in your browser or with the dependency-free Node CLI.
+核心版本 1.1.0；站点修订 1.1.0-site.2。新建的轻量记录规则检查器，无第三方背书。
 
-Public tool: https://guess-guess-who-i-am.github.io/task-evidence-lab/
+[打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
-Run `node cli.mjs input.json` or open index.html locally. See schema.md for inputs, four report statuses and limitations. All examples are synthetic. A passing supplied record is not independent execution verification, clinical safety verification, or semantic validation of citations.
+## 三类用途
+
+- [代码修复测试记录：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
+
+- [合成医疗预约流程：号源、重复占号与失败误报核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html)（[Markdown](guides/synthetic-medical-booking.md)）：在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.1.0 只核对这份合成记录，不连接医院系统。
+
+- [文献引用记录：证据 ID、精确引文与人工标签核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)（[Markdown](guides/citation-support-records.md)）：整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
+
+## 使用和复算
+
+无需依赖，使用 Node.js 22+。在本仓库根目录运行 `node cli.mjs input.json` 或 `node --test test.mjs`；`node build.mjs` 重建 dist/index.html 和静态文档。浏览器直接打开主页、选样例或输入 JSON 即可检查，输入不上传。27 个合成样例见 [examples.json](https://guess-guess-who-i-am.github.io/task-evidence-lab/examples.json)。代码按 MIT，合成样例按 CC0-1.0。
+
+## 结果边界
+
+pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。代码日志只解析指定摘要格式且不执行或认证日志；医疗只接受合成流程，不连接医院、不预约或保证安全；引用只核精确片段与人工标签，不判断语义或真伪。
+
+页面公开、canonical、地图或 IndexNow 通知均不证明已被搜索收录或自然推荐。
