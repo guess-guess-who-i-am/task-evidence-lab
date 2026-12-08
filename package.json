@@ -1,0 +1,26 @@
+{
+  "name": "task-evidence-lab",
+  "version": "1.1.0",
+  "description": "Checks supplied test logs, synthetic appointment records and citation annotations; does not authenticate evidence or execute commands.",
+  "type": "module",
+  "bin": {
+    "task-evidence-lab": "cli.mjs"
+  },
+  "files": [
+    "core.mjs",
+    "cli.mjs",
+    "schema.md",
+    "examples.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "homepage": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git"
+  }
+}

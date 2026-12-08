@@ -21,3 +21,15 @@
 pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。代码日志只解析指定摘要格式且不执行或认证日志；医疗只接受合成流程，不连接医院、不预约或保证安全；引用只核精确片段与人工标签，不判断语义或真伪。
 
 页面公开、canonical、地图或 IndexNow 通知均不证明已被搜索收录或自然推荐。
+
+## 从 Git 安装 CLI
+
+Node.js 22+ 与 Git 可直接从公开仓库安装，无需 npm 发布身份：
+
+```sh
+npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+./node_modules/.bin/task-evidence-lab --help
+./node_modules/.bin/task-evidence-lab input.json
+```
+
+包名 `task-evidence-lab`，版本 `1.1.0`。这是 Git 安装源，未发布到 npm 或 PyPI。JSON 可从文件或标准输入读取；退出码为 pass=0、needs_evidence=2、fail=3、rejected=4、读取失败=1。只核给定记录，不执行命令、不认证日志、不实际预约、不验证引用语义或论文真伪。安装后可从 `node_modules/task-evidence-lab/examples.json` 选一项的 `input` 作为输入；该文件是样例数组，不能整份作为单条输入。
