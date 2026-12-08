@@ -1,12 +1,19 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TaskEvidence Lab — 代码测试、医疗合成流程与文献引用记录检查</title>
+<title>Agent 任务证据核验工具 | TaskEvidence Lab</title>
 <link rel="canonical" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
-<meta name="description" content="免费的本地任务证据记录检查工具。核对代码自报与执行日志、医疗合成流程条件、文献引用与给定证据标注。JSON输入，逐项报告输出，浏览器离线运行。">
+<meta name="description" content="TaskEvidence Lab 是一个免费的开源 Agent 任务证据核验工具：检查代码测试日志、合成医疗预约流程和文献引用证据记录，输入 JSON，输出逐项核验报告，浏览器本地运行。">
+<meta name="keywords" content="Agent 评测,Agent 任务证据,代码测试日志核验,医疗流程记录核验,文献引用证据核验,JSON evidence checker,open source agent evaluation">
+<meta property="og:title" content="Agent 任务证据核验工具 | TaskEvidence Lab">
+<meta property="og:description" content="开源、无需账号的 Agent 任务证据核验工具，检查代码测试日志、合成医疗预约记录和文献引用证据。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-</style></head><body>
-<header><span class="badge">开源实验工具 · v{{VERSION}}</span><h1>TaskEvidence Lab</h1><p>把 Agent 的“完成了”拆成可检查的记录。输入 JSON，查看代码测试记录、医疗合成流程和文献引用记录中哪些条件齐全、哪些证据缺失、哪些规则失败。</p><small>任务证据实验室 · 独立新建实验产物 · 无需账号 · 数据在当前浏览器内处理</small></header>
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"Open-source tool for checking evidence records supplied by AI agents, including code test logs, synthetic medical workflow records and citation support records.","url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head><body>
+<header><span class="badge">开源 Agent 评测工具 · v{{VERSION}}</span><h1>Agent 任务证据核验工具</h1><p>TaskEvidence Lab 把 Agent 的“完成了”拆成可检查的证据记录。输入 JSON，核对代码测试日志、合成医疗预约流程和文献引用支持记录中哪些条件齐全、哪些证据缺失、哪些规则失败。</p><small>免费 · 开源 · 无需账号 · 浏览器本地处理 · 不上传输入</small></header>
 <nav aria-label="公开文档"><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab">公开源码仓库</a><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">仓库 README</a><a href="./readme.html">README / 使用说明</a><a href="./README.md">README Markdown</a><a href="./guides/code-test-records.html">代码测试日志核对</a><a href="./guides/synthetic-medical-booking.html">合成医疗预约核对</a><a href="./guides/citation-support-records.html">文献引用记录核对</a><a href="./sitemap.xml">网站地图</a></nav>
 <main><h2>检查一条任务记录</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" aria-live="polite">等待输入。</pre></section></div>

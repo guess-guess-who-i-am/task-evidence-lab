@@ -1,7 +1,7 @@
 {
   "name": "task-evidence-lab",
   "version": "1.1.0",
-  "description": "Checks supplied test logs, synthetic appointment records and citation annotations; does not authenticate evidence or execute commands.",
+  "description": "Open-source Agent task evidence checker for code test logs, synthetic medical workflow records and citation support annotations.",
   "type": "module",
   "bin": {
     "task-evidence-lab": "cli.mjs"

@@ -4,7 +4,7 @@ export const REPOSITORY = 'https://github.com/guess-guess-who-i-am/task-evidence
 // These are three different implemented record checks, not generated keyword pages.
 export const GUIDES = [
   {
-    slug: 'code-test-records', title: '代码修复测试记录：日志摘要与成功声明核对',
+    slug: 'code-test-records', title: 'Agent 代码修复测试证据核验：日志摘要与成功声明核对',
     english: 'Code test evidence: TAP and Node test summary consistency',
     intro: '复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。',
     sections: [
@@ -15,7 +15,7 @@ export const GUIDES = [
     examples: ['code-log-contradiction', 'code-unknown-log']
   },
   {
-    slug: 'synthetic-medical-booking', title: '合成医疗预约流程：号源、重复占号与失败误报核对',
+    slug: 'synthetic-medical-booking', title: '医疗 Agent 合成预约流程核验：号源、重复占号与失败误报',
     english: 'Synthetic medical booking records: slot availability, duplicate booking and false success',
     intro: '在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.1.0 只核对这份合成记录，不连接医院系统。',
     sections: [
@@ -26,7 +26,7 @@ export const GUIDES = [
     examples: ['medical-booking-duplicate', 'medical-booking-false-success']
   },
   {
-    slug: 'citation-support-records', title: '文献引用记录：证据 ID、精确引文与人工标签核对',
+    slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
     english: 'Citation support records: evidence IDs, exact quotes and human support labels',
     intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
     sections: [

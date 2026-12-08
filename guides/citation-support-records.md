@@ -1,4 +1,4 @@
-# 文献引用记录：证据 ID、精确引文与人工标签核对
+# 科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签
 
 Citation support records: evidence IDs, exact quotes and human support labels
 
@@ -147,4 +147,4 @@ evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连
 
 [运行工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [完整字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [公开仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [README](https://guess-guess-who-i-am.github.io/task-evidence-lab/README.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
-[代码修复测试记录：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html) · [合成医疗预约流程：号源、重复占号与失败误报核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html) · [文献引用记录：证据 ID、精确引文与人工标签核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)
+[Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html) · [医疗 Agent 合成预约流程核验：号源、重复占号与失败误报](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html) · [科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)
