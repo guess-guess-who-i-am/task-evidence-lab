@@ -6,7 +6,7 @@ import { evaluate, VERSION } from './core.mjs';
 // A JSON reader only. Input commands/logs are never executed.
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === '--help') {
-  stdout.write('TaskEvidence Lab ' + VERSION + '\nUsage: node cli.mjs [input.json|-]\nJSON from file or stdin; JSON report to stdout. Exit: pass=0, needs_evidence=2, fail=3, rejected=4, I/O=1. No commands executed.\n');
+  stdout.write('TaskEvidence Lab ' + VERSION + '\nUsage: node cli.mjs [input.json|-]\nJSON from file or stdin; JSON report to stdout. Exit: pass=0, needs_evidence=2, fail=3, rejected=4, I/O=1. Supports TAP/Node test summaries and synthetic appointment records. No commands executed; no records authenticated.\n');
 } else if (args.length > 1 || (args[0]?.startsWith('--'))) {
   stderr.write('Usage: node cli.mjs [input.json|-]\n');
   process.exitCode = 1;

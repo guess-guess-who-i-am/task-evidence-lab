@@ -1,6 +1,6 @@
 # TaskEvidence Lab
 
-Version 1.0.0. Check supplied task records in your browser or with the dependency-free Node CLI.
+Version 1.1.0. Check supplied task records in your browser or with the dependency-free Node CLI.
 
 Public tool: https://guess-guess-who-i-am.github.io/task-evidence-lab/
 

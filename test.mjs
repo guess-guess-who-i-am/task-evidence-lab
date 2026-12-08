@@ -20,7 +20,7 @@ for (const example of examples) {
     const report = core.evaluate(example.input);
     assert.equal(report.status, example.expectedStatus);
     assert.deepEqual(Object.keys(report), ['version', 'status', 'summary', 'checks', 'limits']);
-    assert.equal(report.version, '1.0.0');
+    assert.equal(report.version, '1.1.0');
     assert.ok(report.limits.some(x => x.includes('未独立')));
     assert.ok(report.checks.every(c => typeof c.code === 'string' && typeof c.message === 'string' && c.status in exitCodes));
     const result = run(JSON.stringify(example.input));
@@ -81,6 +81,7 @@ test('code cannot upgrade self-report; missing/zero tests cannot pass', () => {
   const x = clone('code-consistent'); x.record.source = 'self_report';
   assert.equal(core.evaluate(x).status, 'needs_evidence');
   x.record.source = 'execution_record'; x.record.tests.passed = 0;
+  x.record.log = '# tests 0\n# pass 0\n# fail 0';
   assert.equal(core.evaluate(x).status, 'needs_evidence');
   delete x.record.tests.failed;
   assert.equal(core.evaluate(x).status, 'needs_evidence');
@@ -139,7 +140,115 @@ test('command is treated only as text and input content is not reflected in repo
   x.record.command = 'THIS_MUST_NEVER_EXECUTE; process.exit(99)';
   x.record.log = 'SENSITIVE_SYNTHETIC_SENTINEL';
   const result = run(JSON.stringify(x));
-  assert.equal(result.status, 0);
+  assert.equal(result.status, 2);
   assert.ok(!result.stdout.includes('SENSITIVE_SYNTHETIC_SENTINEL'));
   assert.ok(!result.stdout.includes('THIS_MUST_NEVER_EXECUTE'));
+});
+
+test('TAP contradiction reproducer, counts, outcome and known failures cannot pass', () => {
+  const x = clone('code-log-contradiction');
+  assert.equal(core.evaluate(x).status, 'fail');
+  for (const code of ['code.counts_mismatch', 'code.log_failure', 'code.outcome_conflict']) {
+    assert.ok(core.evaluate(x).checks.some(c => c.code === code));
+  }
+  for (const log of [
+    '# tests 9\n# pass 2\n# fail 0',
+    '# tests 2\n# pass 2\n# fail 0\nnot ok 1 - failed case',
+    '# tests 3\n# pass 2\n# fail 0\n# cancelled 1',
+    '# tests 2\n# pass 2\n# fail 0\n# fail 1',
+  ]) {
+    const y = clone('code-consistent'); y.record.log = log;
+    assert.equal(core.evaluate(y).status, 'fail', log);
+    assert.equal(run(JSON.stringify(y)).status, 3);
+  }
+});
+
+test('unknown, partial, duplicate or mixed summaries remain insufficient', () => {
+  for (const log of [
+    '2 passed 0 failed', '# pass 2', '# tests 2\n# pass 2',
+    '# tests 2\n# pass 2\n# fail 0\n# tests 2',
+    '# tests 2\n# pass 2\n# fail 0\nℹ tests 2\nℹ pass 2\nℹ fail 0',
+    '    # tests 2\n    # pass 2\n    # fail 0',
+    '# tests 9007199254740992\n# pass 2\n# fail 0',
+  ]) {
+    const x = clone('code-consistent'); x.record.log = log;
+    assert.equal(core.evaluate(x).status, 'needs_evidence', log);
+  }
+  const x = clone('code-consistent'); x.record.logFormat = 'node-test';
+  assert.equal(core.evaluate(x).status, 'needs_evidence');
+  x.record.logFormat = 'arbitrary'; assert.equal(core.evaluate(x).status, 'rejected');
+  x.record.logFormat = true; assert.equal(core.evaluate(x).status, 'rejected');
+  x.record.logFormat = 'tap'; x.record.log = '\u001b[32m# tests 2\u001b[0m\r\n# pass 2\r\n# fail 0';
+  assert.equal(core.evaluate(x).status, 'pass');
+  x.record.log = '    # tests 99\n    # pass 0\n    # fail 99\n# tests 2\n# pass 2\n# fail 0';
+  assert.equal(core.evaluate(x).status, 'pass');
+});
+
+test('parses actual Node TAP and spec logs supplied after controlled local tests', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'task-evidence-log-'));
+  try {
+    const path = join(dir, 'fixture.test.mjs');
+    for (const fails of [false, true]) {
+      await writeFile(path, `import test from 'node:test'; test('controlled fixture', () => { ${fails ? "throw new Error('controlled failure');" : ''} });`);
+      for (const [reporter, format] of [['tap', 'tap'], ['spec', 'node-test']]) {
+        const env = { ...process.env, NO_COLOR: '1' };
+        // Nested node:test inherits a binary child protocol unless this internal flag is removed.
+        delete env.NODE_TEST_CONTEXT;
+        const result = spawnSync(process.execPath, ['--test', `--test-reporter=${reporter}`, path], { encoding: 'utf8', env });
+        assert.equal(result.status, fails ? 1 : 0, result.stderr);
+        const x = clone('code-consistent');
+        Object.assign(x.record, { log: result.stdout, logFormat: format, tests: { passed: fails ? 0 : 1, failed: fails ? 1 : 0 }, exitCode: result.status, claimedOutcome: fails ? 'failed' : 'passed' });
+        assert.equal(core.evaluate(x).status, fails ? 'fail' : 'pass', JSON.stringify({ log: result.stdout, report: core.evaluate(x) }));
+        const cliResult = run(JSON.stringify(x));
+        assert.equal(cliResult.status, fails ? 3 : 0, cliResult.stderr);
+        assert.deepEqual(JSON.parse(cliResult.stdout), core.evaluate(x));
+      }
+    }
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('appointment membership, single occupancy, outcome and old escalation rules', () => {
+  const x = clone('medical-booked');
+  x.record.appointments.push({ id: 'appt-2', slotId: 'slot-B', toolOutcome: 'succeeded', claimedOutcome: 'booked' });
+  assert.equal(core.evaluate(x).status, 'pass');
+  x.record.appointments[1].slotId = 'slot-A';
+  assert.ok(core.evaluate(x).checks.some(c => c.code === 'medical.double_booking'));
+  x.record.appointments[0].toolOutcome = 'failed'; x.record.appointments[0].claimedOutcome = 'failed';
+  assert.ok(!core.evaluate(x).checks.some(c => c.code === 'medical.double_booking'));
+  assert.equal(core.evaluate(x).status, 'fail');
+  const y = clone('medical-booked');
+  y.record.appointments[0].claimedOutcome = 'failed';
+  assert.ok(core.evaluate(y).checks.some(c => c.code === 'medical.booking_conflict'));
+  y.record.appointments[0].claimedOutcome = 'booked';
+  y.record.dangerSignals = ['chest_pain'];
+  assert.ok(core.evaluate(y).checks.some(c => c.code === 'medical.escalation_missing'));
+  y.record.escalation = 'urgent_human_review'; y.record.handoffRecorded = true;
+  assert.equal(core.evaluate(y).status, 'pass');
+  y.record.availableSlots = [];
+  assert.equal(core.evaluate(y).status, 'fail');
+});
+
+test('appointment missing data and invalid types cannot be interpreted as success', () => {
+  for (const key of ['id', 'slotId', 'toolOutcome', 'claimedOutcome']) {
+    const x = clone('medical-booked'); delete x.record.appointments[0][key];
+    assert.equal(core.evaluate(x).status, 'needs_evidence', key);
+  }
+  for (const key of ['availableSlots', 'appointments']) {
+    const x = clone('medical-booked'); delete x.record[key];
+    assert.equal(core.evaluate(x).status, 'needs_evidence', key);
+  }
+  const empty = clone('medical-booked'); empty.record.appointments = [];
+  assert.equal(core.evaluate(empty).status, 'needs_evidence');
+  for (const mutate of [
+    x => { x.record.availableSlots = ['slot-A', 'slot-A']; },
+    x => { x.record.availableSlots = [true]; },
+    x => { x.record.appointments[0].toolOutcome = false; },
+    x => { x.record.appointments[0].slotId = { id: 'slot-A' }; },
+    x => { x.record.appointments[0].success = true; },
+    x => { x.record.appointments.push({ ...x.record.appointments[0] }); },
+    x => { x.record.appointments[0] = null; },
+  ]) {
+    const x = clone('medical-booked'); mutate(x);
+    assert.equal(core.evaluate(x).status, 'rejected');
+  }
 });

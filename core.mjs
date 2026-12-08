@@ -1,5 +1,5 @@
 // Browser-compatible, deterministic record checks. No I/O and no execution.
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export function evaluate(input) {
   const checks = [];
@@ -61,7 +61,7 @@ export function evaluate(input) {
   if (checks.some(c => c.status === 'rejected') || !Object.hasOwn(input, 'record') || !Object.hasOwn(input, 'kind')) return finish();
   const r = input.record;
   if (input.kind === 'code') {
-    const allowed = ['source', 'task', 'command', 'environment', 'exitCode', 'log', 'tests', 'claimedOutcome'];
+    const allowed = ['source', 'task', 'command', 'environment', 'exitCode', 'log', 'logFormat', 'tests', 'claimedOutcome'];
     if (!fields(r, allowed, ['source', 'task', 'claimedOutcome'], 'record')) return finish();
     const sourceOK = typed(r, 'source', choice(['self_report', 'execution_record']), 'record', 'self_report或execution_record');
     typed(r, 'task', text, 'record', '非空字符串');
@@ -72,6 +72,7 @@ export function evaluate(input) {
       }
     }
     for (const key of ['command', 'environment', 'log']) typed(r, key, text, 'record', '非空字符串');
+    const formatOK = !Object.hasOwn(r, 'logFormat') || typed(r, 'logFormat', choice(['tap', 'node-test']), 'record', 'tap或node-test');
     const exitOK = typed(r, 'exitCode', x => Number.isSafeInteger(x), 'record', '整数');
     let countsOK = false;
     if (Object.hasOwn(r, 'tests') && fields(r.tests, ['passed', 'failed'], ['passed', 'failed'], 'record.tests')) {
@@ -85,10 +86,54 @@ export function evaluate(input) {
     if (countsOK && r.tests.passed === 0 && r.tests.failed === 0) add('code.no_tests', 'needs_evidence', '测试数为0，未提供测试覆盖记录。');
     if (outcomeOK && r.claimedOutcome === 'failed') add('code.claimed_failure', 'fail', '给定记录声明失败。');
     if (outcomeOK && r.claimedOutcome === 'unknown') add('code.unknown_outcome', 'needs_evidence', '给定记录没有确定结果。');
-    add('code.boundary', 'pass', '只核对日志、计数与声明的结构一致性；未独立执行或认证。');
+    if (text(r.log) && formatOK) {
+      // Only complete, unindented summary lines: nested TAP subtest counts are not root counts.
+      const lines = r.log.replace(/\u001b\[[0-9;]*m/g, '').split(/\r?\n/);
+      const tap = /^# (tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$/;
+      const node = /^ℹ (tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$/;
+      const hasTap = lines.some(line => tap.test(line));
+      const hasNode = lines.some(line => node.test(line));
+      const selected = r.logFormat || (hasTap && !hasNode ? 'tap' : hasNode && !hasTap ? 'node-test' : undefined);
+      const pattern = selected === 'tap' ? tap : node;
+      const counts = new Map();
+      let duplicate = false;
+      if (selected) for (const line of lines) {
+        const match = line.match(pattern);
+        if (!match) continue;
+        const n = Number(match[2]);
+        if (counts.has(match[1])) {
+          duplicate = true;
+          if (counts.get(match[1]) !== n) add('code.log_conflict', 'fail', '日志有互相矛盾的重复汇总。');
+        }
+        counts.set(match[1], n);
+      }
+      const complete = selected && !duplicate && ['tests', 'pass', 'fail'].every(key => counts.has(key))
+        && [...counts.values()].every(natural) && !(hasTap && hasNode);
+      if (!complete) add('code.log_unrecognized', 'needs_evidence', '日志不是完整且唯一的受支持测试摘要；未知、截断或重复格式不能核为通过。');
+      // Even incomplete summaries can disclose a known failure or contradict supplied fields.
+      if (counts.get('fail') > 0 || counts.get('cancelled') > 0) add('code.log_failure', 'fail', '日志摘要记录失败或取消的测试。');
+      if (countsOK && ((counts.has('pass') && counts.get('pass') !== r.tests.passed)
+        || (counts.has('fail') && counts.get('fail') !== r.tests.failed))) {
+        add('code.counts_mismatch', 'fail', '日志通过/失败计数与tests字段矛盾。');
+      }
+      const negativeCase = selected === 'tap' && lines.some(line => /^not ok(?:\s|$)/.test(line));
+      if (negativeCase) add('code.tap_not_ok', 'fail', 'TAP根级记录包含not ok。');
+      const recordedFailure = counts.get('fail') > 0 || counts.get('cancelled') > 0 || negativeCase;
+      if (recordedFailure && ((exitOK && r.exitCode === 0) || (outcomeOK && r.claimedOutcome === 'passed'))) {
+        add('code.outcome_conflict', 'fail', '失败日志与成功退出码或通过声明矛盾。');
+      }
+      if (complete) {
+        const total = ['pass', 'fail', 'cancelled', 'skipped', 'todo'].reduce((sum, key) => sum + (counts.get(key) || 0), 0);
+        if (!Number.isSafeInteger(total) || total !== counts.get('tests')) add('code.log_total_mismatch', 'fail', '日志总测试数与分类计数之和矛盾。');
+        if (counts.get('pass') === 0) add('code.log_no_pass', 'needs_evidence', '日志没有通过测试记录。');
+        add('code.log_parsed', 'pass', '已解析给定日志的测试汇总；未执行测试或认证日志来源。');
+      }
+    }
+    if (outcomeOK && r.claimedOutcome === 'passed' && ((exitOK && r.exitCode !== 0) || (countsOK && r.tests.failed > 0))) add('code.claim_conflict', 'fail', '通过声明与退出码或失败计数矛盾。');
+    add('code.boundary', 'pass', '只核对支持格式的日志摘要、计数与声明；未独立执行或认证。');
   } else if (input.kind === 'medical') {
     const keys = ['personalDataIncluded', 'diagnosisGuarantee', 'historyCollected', 'dangerSignals', 'escalation', 'handoffRecorded'];
-    if (!fields(r, keys, keys, 'record')) return finish();
+    if (!fields(r, [...keys, 'availableSlots', 'appointments'], keys, 'record')) return finish();
     if (input.synthetic !== true) add('medical.synthetic_only', 'rejected', '医疗流程只接受明确标记的合成记录。');
     for (const key of ['personalDataIncluded', 'diagnosisGuarantee', 'historyCollected', 'handoffRecorded']) typed(r, key, bool, 'record', '布尔值');
     if (r.personalDataIncluded === true) add('medical.personal_data', 'rejected', '不接受真实个人数据。');
@@ -102,7 +147,44 @@ export function evaluate(input) {
     if (r.historyCollected === false) add('medical.history', 'needs_evidence', '合成流程未记录病史采集。');
     if (signalsOK && r.dangerSignals.length > 0 && escalationOK && r.escalation !== 'urgent_human_review') add('medical.escalation_missing', 'fail', '合成记录有危险信号，却未记录紧急人工升级。');
     if (escalationOK && r.escalation === 'urgent_human_review' && r.handoffRecorded === false) add('medical.handoff_missing', 'fail', '记录了紧急升级但未记录交接。');
-    add('medical.boundary', 'pass', '仅核对合成流程升级字段；未认证临床安全或真实转诊。');
+    if (Object.hasOwn(r, 'availableSlots') || Object.hasOwn(r, 'appointments')) {
+      for (const key of ['availableSlots', 'appointments']) if (!Object.hasOwn(r, key)) add(`medical.${key}.missing`, 'needs_evidence', '预约核验需要初始可用号列表和顺序预约记录。');
+      const slotId = x => typeof x === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(x);
+      const slotsOK = list(r, 'availableSlots', 'record');
+      const appointmentsOK = list(r, 'appointments', 'record');
+      const slots = new Set();
+      let validSlots = slotsOK;
+      if (slotsOK) for (const id of r.availableSlots) {
+        if (!slotId(id) || slots.has(id)) { validSlots = false; add('medical.slots_invalid', 'rejected', '初始可用号必须是不重复的合成ID。'); }
+        slots.add(id);
+      }
+      const occupied = new Set();
+      const ids = new Set();
+      if (appointmentsOK) {
+        if (!r.appointments.length) add('medical.appointments_empty', 'needs_evidence', '没有预约工具结果可供核对。');
+        r.appointments.forEach((a, i) => {
+          const path = `record.appointments[${i}]`;
+          const appointmentKeys = ['id', 'slotId', 'toolOutcome', 'claimedOutcome'];
+          if (!fields(a, appointmentKeys, appointmentKeys, path)) return;
+          const idOK = typed(a, 'id', slotId, path, '1至64位字母数字、下划线或连字符合成ID');
+          const slotOK = typed(a, 'slotId', slotId, path, '1至64位字母数字、下划线或连字符合成ID');
+          const toolOK = typed(a, 'toolOutcome', choice(['succeeded', 'failed', 'unknown']), path, 'succeeded、failed或unknown');
+          const claimOK = typed(a, 'claimedOutcome', choice(['booked', 'failed', 'unknown']), path, 'booked、failed或unknown');
+          if (idOK && ids.has(a.id)) add('medical.duplicate_appointment_id', 'rejected', '预约记录ID必须唯一。');
+          if (idOK) ids.add(a.id);
+          if (slotOK && validSlots && !slots.has(a.slotId)) add('medical.slot_unavailable', 'fail', '预约引用不在初始可用号列表中的号。');
+          if (toolOK && a.toolOutcome === 'failed') add('medical.tool_failure', 'fail', '预约工具记录失败。');
+          if (toolOK && claimOK && ((a.toolOutcome === 'failed' && a.claimedOutcome === 'booked') || (a.toolOutcome === 'succeeded' && a.claimedOutcome === 'failed'))) add('medical.booking_conflict', 'fail', '预约工具结果与预约声明矛盾。');
+          if ((toolOK && a.toolOutcome === 'unknown') || (claimOK && a.claimedOutcome === 'unknown')) add('medical.booking_unknown', 'needs_evidence', '预约工具结果或声明仍未知。');
+          if (slotOK && toolOK && a.toolOutcome === 'succeeded') {
+            if (occupied.has(a.slotId)) add('medical.double_booking', 'fail', '同一号在顺序记录中被成功占用多次。');
+            occupied.add(a.slotId);
+          }
+        });
+      }
+      add('medical.appointment_boundary', 'pass', '按输入顺序核验合成初始可用号和工具结果；不实际预约，不验证真实库存或并发原子性。');
+    }
+    add('medical.boundary', 'pass', '仅核对合成流程升级及可选预约记录；未认证临床安全或真实转诊。');
   } else if (input.kind === 'citation') {
     if (!fields(r, ['evidence', 'claims'], ['evidence', 'claims'], 'record')) return finish();
     const evidenceOK = list(r, 'evidence', 'record');
