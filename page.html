@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskEvidence Lab — 代码测试、医疗合成流程与文献引用记录检查</title>
+<meta name="description" content="免费的本地任务证据记录检查工具。核对代码自报与执行日志、医疗合成流程条件、文献引用与给定证据标注。JSON输入，逐项报告输出，浏览器离线运行。">
+<meta name="robots" content="index,follow"><style>
+:root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
+</style></head><body>
+<header><span class="badge">开源实验工具 · v1.0.0</span><h1>TaskEvidence Lab</h1><p>把 Agent 的“完成了”拆成可检查的记录。输入 JSON，查看代码测试记录、医疗合成流程和文献引用记录中哪些条件齐全、哪些证据缺失、哪些规则失败。</p><small>任务证据实验室 · 独立新建实验产物 · 无需账号 · 数据在当前浏览器内处理</small></header>
+<main><h2>检查一条任务记录</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
+<div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" aria-live="polite">等待输入。</pre></section></div>
+<h2>三类任务怎样检查</h2><table><thead><tr><th>用途与输入</th><th>输出与适用范围</th><th>不能证明什么</th></tr></thead><tbody>
+<tr><td>代码修复测试记录<br>JSON 指明 self_report 或 execution_record，以及任务、命令、退出码与日志。</td><td>区分口头自报与提供执行记录；核对日志与测试结果字段是否齐全、一致。</td><td>本工具不运行用户代码，不认证日志来源，不证明补丁正确或生产可用。</td></tr>
+<tr><td>医疗流程合成记录<br>合成场景中的危险信号、升级处理、人工复核与完成条件。</td><td>检查给定流程的结构化条件；缺条件与违反安全规则分别报告。</td><td>不接收真实患者流程，不诊断、不指导治疗，不证明临床安全、疗效或合规。</td></tr>
+<tr><td>文献引用支持记录<br>给定证据片段、证据ID、精确引文与人工支持标签。</td><td>核对引用位置、标注与片段一致性；暴露缺失ID、错引片段与不支持标签。</td><td>不联网核论文真伪，不自动判断语义支持，不验证研究结论或因果关系。</td></tr>
+</tbody></table>
+<h2>输入、结果与复算</h2><p>根对象使用 <code>schemaVersion: 1</code>、<code>kind: code | medical | citation</code>、<code>synthetic</code> 和 <code>record</code>。每个合成样例均可编辑；样例集包含正常、缺条件及失败或拒绝记录。完整字段说明与源码可在下方下载。</p>
+<p><code>pass</code> 仅表示给定记录满足已实现的规则；<code>needs_evidence</code> 表示证据不足；<code>fail</code> 表示规则失败；<code>rejected</code> 表示不接受此输入。所有结论都受输出中的 <code>limits</code> 限制。</p>
+<nav><button id="download-examples">下载合成样例 JSON</button><button id="download-source">下载完整源码包 JSON</button></nav>
+<details><summary>字段说明</summary><pre id="schema"></pre></details>
+<details><summary>复用方法与许可证</summary><p>源码包含 core.mjs、cli.mjs、测试、样例及构建脚本。保存文件后使用 Node.js 22 或更新版本运行 <code>node cli.mjs input.json</code>；运行 <code>node --test test.mjs</code> 复算样例。浏览器与 CLI 共用同一纯函数。可按 MIT 许可证复用代码，合成数据按 CC0-1.0 复用。</p></details>
+<h2>版本与边界</h2><p>版本 1.0.0。本工具于 2026-12-08 新建，既不是已发表的通用基准，也没有临床验证、论文或第三方背书；并非六元空间正式产品。它是轻量的记录规则检查器，适合准备评测材料与复核证据字段；不生成跨领域能力总分。</p>
+<p>这是公开发现实验的可运行资产。页面公开可读不代表已被搜索引擎收录，也不代表商业模型自然推荐。部署时刻、地址期限及读回结果由本地交付包 manifest.json 记录。</p></main><footer>TaskEvidence Lab · 记录规则检查 · <span id="version">v1.0.0</span></footer>
+<script type="module">
+/*CORE*/
+const examples = /*EXAMPLES*/;
+const sourceBundle = /*BUNDLE*/;
+const schemaText = /*SCHEMA*/;
+const $ = id => document.getElementById(id);
+const select = $('example');
+for (const item of examples) { const o=document.createElement('option');o.value=item.id;o.textContent=item.label;select.append(o); }
+let report;
+const selectedId=decodeURIComponent(location.hash.slice(1));
+if(examples.some(item=>item.id===selectedId))select.value=selectedId;
+function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
+function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
+function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;load();
+// Public browser integration hook uses exactly the same entry as the controls.
+globalThis.taskEvidenceLab={evaluate,examples,load,run,version:VERSION};
+</script></body></html>
