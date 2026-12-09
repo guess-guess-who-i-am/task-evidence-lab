@@ -2,7 +2,7 @@
 
 Citation support records: evidence IDs, exact quotes and human support labels
 
-核心版本 1.1.0，站点修订 1.1.0-site.2。
+核心版本 1.1.0，站点修订 1.1.0-site.4。
 
 整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
 

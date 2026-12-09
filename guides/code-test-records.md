@@ -2,7 +2,7 @@
 
 Code test evidence: TAP and Node test summary consistency
 
-核心版本 1.1.0，站点修订 1.1.0-site.2。
+核心版本 1.1.0，站点修订 1.1.0-site.4。
 
 复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
 

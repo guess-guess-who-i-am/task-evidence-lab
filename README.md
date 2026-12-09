@@ -1,6 +1,6 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.1.0；站点修订 1.1.0-site.2。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.1.0；站点修订 1.1.0-site.4。新建的轻量记录规则检查器，无第三方背书。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
@@ -20,9 +20,17 @@
 
 pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。代码日志只解析指定摘要格式且不执行或认证日志；医疗只接受合成流程，不连接医院、不预约或保证安全；引用只核精确片段与人工标签，不判断语义或真伪。
 
-页面公开、canonical、地图或 IndexNow 通知均不证明已被搜索收录或自然推荐。
+公开页面提供可复算的记录检查入口；公开可达、引用或通知接收不等于搜索收录或自然推荐。
 
 ## 从 Git 安装 CLI
+
+### 实体摘要
+
+- **版本与源码：** 核心版本 `1.1.0`；源码仓库为 [guess-guess-who-i-am/task-evidence-lab](https://github.com/guess-guess-who-i-am/task-evidence-lab)。
+- **安装：** 需要 Node.js 22+。运行 `npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git`，再执行 `./node_modules/.bin/task-evidence-lab input.json`；也可直接用现代浏览器本地运行主页。
+- **输入：** JSON 根对象包含 `schemaVersion`、`kind`、`synthetic` 和 `record`；`kind` 为 `code`、`medical` 或 `citation`。
+- **输出：** 逐项 JSON 报告，状态为 `pass`、`needs_evidence`、`fail` 或 `rejected`。
+- **限制：** 只核验给定记录，不运行命令、不认证日志、不实际预约、不验证引用语义或论文真伪；医疗输入仅限合成数据，不能证明临床安全。
 
 Node.js 22+ 与 Git 可直接从公开仓库安装，无需 npm 发布身份：
 

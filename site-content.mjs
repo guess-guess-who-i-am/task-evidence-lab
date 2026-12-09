@@ -1,6 +1,7 @@
-export const SITE_REVISION = '1.1.0-site.2';
+export const SITE_REVISION = '1.1.0-site.4';
 export const BASE_URL = 'https://guess-guess-who-i-am.github.io/task-evidence-lab/';
 export const REPOSITORY = 'https://github.com/guess-guess-who-i-am/task-evidence-lab';
+export const SITE_SCOPE = '公开页面提供可复算的记录检查入口；公开可达、引用或通知接收不等于搜索收录或自然推荐。';
 // These are three different implemented record checks, not generated keyword pages.
 export const GUIDES = [
   {
