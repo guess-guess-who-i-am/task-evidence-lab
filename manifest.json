@@ -1,0 +1,49 @@
+{
+  "name": "TaskEvidence Lab",
+  "description": "Open-source Agent task evidence checker for supplied code test logs, synthetic medical workflow records and citation support annotations.",
+  "version": "1.1.0",
+  "siteRevision": "1.1.0-site.4",
+  "url": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
+  "repository": "https://github.com/guess-guess-who-i-am/task-evidence-lab",
+  "license": "MIT",
+  "runtime": "Node.js >=22 or modern browser",
+  "install": "npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git",
+  "inputs": [
+    "code",
+    "medical",
+    "citation"
+  ],
+  "outputStatuses": [
+    "pass",
+    "needs_evidence",
+    "fail",
+    "rejected"
+  ],
+  "guides": [
+    {
+      "title": "Agent 代码修复测试证据核验：日志摘要与成功声明核对",
+      "url": "https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html"
+    },
+    {
+      "title": "医疗 Agent 合成预约流程核验：号源、重复占号与失败误报",
+      "url": "https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html"
+    },
+    {
+      "title": "科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签",
+      "url": "https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html"
+    }
+  ],
+  "limitations": [
+    "Only checks supplied records",
+    "Does not execute commands",
+    "Medical inputs are synthetic only",
+    "Does not verify citation semantics or paper truth"
+  ],
+  "indexing": {
+    "canonical": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
+    "sitemap": "https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml",
+    "robots": "https://guess-guess-who-i-am.github.io/task-evidence-lab/robots.txt",
+    "searchIndex": "unverified",
+    "naturalDiscovery": "unverified"
+  }
+}

@@ -45,4 +45,21 @@ const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。�
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
 const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html')];
 await writeFile(path.join(root,'dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(p=>`<url><loc>${BASE_URL+p}</loc></url>`).join('')}</urlset>\n`);
+const publicManifest={
+  name:'TaskEvidence Lab',
+  description:'Open-source Agent task evidence checker for supplied code test logs, synthetic medical workflow records and citation support annotations.',
+  version:VERSION,
+  siteRevision:SITE_REVISION,
+  url:BASE_URL,
+  repository:REPOSITORY,
+  license:'MIT',
+  runtime:'Node.js >=22 or modern browser',
+  install:'npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git',
+  inputs:['code','medical','citation'],
+  outputStatuses:['pass','needs_evidence','fail','rejected'],
+  guides:GUIDES.map(g=>({title:g.title,url:BASE_URL+'guides/'+g.slug+'.html'})),
+  limitations:['Only checks supplied records','Does not execute commands','Medical inputs are synthetic only','Does not verify citation semantics or paper truth'],
+  indexing:{canonical:BASE_URL,sitemap:BASE_URL+'sitemap.xml',robots:BASE_URL+'robots.txt',searchIndex:'unverified',naturalDiscovery:'unverified'}
+};
+await writeFile(path.join(root,'dist/manifest.json'),JSON.stringify(publicManifest,null,2)+'\n');
 console.log(JSON.stringify({built:'dist/index.html',bytes:Buffer.byteLength(html),version:VERSION,siteRevision:SITE_REVISION,guides:GUIDES.length,sitemapPaths,files:names}));
