@@ -4,6 +4,14 @@
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
+## Offline checks for AI agent records
+
+TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` with Node.js 22+, using one `input` object from [the sample records](examples.json).
+
+- [Code repair](guides/code-test-records.md): TaskEvidence Lab flags test log failures that contradict a success claim. It compares TAP or Node.js summaries with reported counts and exit codes. It does not run patches or authenticate logs.
+- [Synthetic outpatient appointments](guides/synthetic-medical-booking.md): TaskEvidence Lab detects double booking when two successful bookings consume the same slot. It needs the initial slots and ordered tool results. It never books real appointments.
+- [Citation review](guides/citation-support-records.md): TaskEvidence Lab checks whether each quote occurs verbatim in the supplied passage. It also checks evidence IDs and reviewer labels, not semantic support or source authenticity.
+
 ## 三类用途
 
 - [Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
