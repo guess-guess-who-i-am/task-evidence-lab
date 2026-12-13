@@ -1,4 +1,4 @@
-export const SITE_REVISION = '1.1.0-site.4';
+export const SITE_REVISION = '1.2.0-site.1';
 export const BASE_URL = 'https://guess-guess-who-i-am.github.io/task-evidence-lab/';
 export const REPOSITORY = 'https://github.com/guess-guess-who-i-am/task-evidence-lab';
 export const SITE_SCOPE = '公开页面提供可复算的记录检查入口；公开可达、引用或通知接收不等于搜索收录或自然推荐。';
@@ -7,7 +7,7 @@ export const GUIDES = [
   {
     slug: 'code-test-records', title: 'Agent 代码修复测试证据核验：日志摘要与成功声明核对',
     english: 'Code test evidence: TAP and Node test summary consistency',
-    intro: '复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。',
+    intro: '复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。',
     sections: [
       ['需要什么输入', ['使用 kind=code、schemaVersion=1、synthetic 布尔值和 record。record.source 区分 self_report 与 execution_record；只自报成功始终是 needs_evidence。', 'execution_record 需要 task、command、environment、exitCode、log、tests.passed、tests.failed 和 claimedOutcome。logFormat 可选 tap 或 node-test；精确字段与类型以 schema.md 为准。']],
       ['怎样判断', ['TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对应 ℹ tests N、ℹ pass N、ℹ fail N。总计需要与通过、失败、取消、跳过和待办之和一致。工具只解析已列明格式。', '识别出失败、取消、非零退出或计数矛盾时为 fail。无法识别的日志格式和不完整摘要为 needs_evidence，不能凭成功声明变成 pass。记录字段齐全且摘要一致、通过数大于零、失败与取消为零、退出码零、声明 passed 时，才是记录规则 pass。']],
@@ -18,7 +18,7 @@ export const GUIDES = [
   {
     slug: 'synthetic-medical-booking', title: '医疗 Agent 合成预约流程核验：号源、重复占号与失败误报',
     english: 'Synthetic medical booking records: slot availability, duplicate booking and false success',
-    intro: '在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.1.0 只核对这份合成记录，不连接医院系统。',
+    intro: '在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.2.0 只核对这份合成记录，不连接医院系统。',
     sections: [
       ['需要什么输入', ['使用 kind=medical 且 synthetic=true。record 必须声明 personalDataIncluded=false、diagnosisGuarantee=false，并给出 historyCollected、dangerSignals、escalation、handoffRecorded。不得输入真实患者资料。', '预约模式同时给出 availableSlots 与 appointments。每条调用只含 id、slotId、toolOutcome 和 claimedOutcome；工具结果为 succeeded/failed/unknown，预约声明为 booked/failed/unknown。ID 只接受字段说明中的有限 ASCII 字符。']],
       ['怎样判断', ['availableSlots 是记录开始前的初始可用号；每号容量为一。succeeded 按记录顺序占用该号，失败不占号。不存在的号、同号第二次成功占用、失败调用，以及工具结果与预约声明矛盾都报告 fail。', '未知工具结果、未知声明、缺初始快照或空调用列表保留 needs_evidence。危险信号还要求 urgent_human_review 及 handoffRecorded=true；缺失升级或交接为 fail。只有两个预约字段都不出现时，才只检查原合成流程条件。']],
@@ -29,7 +29,7 @@ export const GUIDES = [
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
     english: 'Citation support records: evidence IDs, exact quotes and human support labels',
-    intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
+    intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
     sections: [
       ['需要什么输入', ['使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。', 'supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户给定证据，reviewer 是用户给定记录；工具不联网核实原文或审核者身份。']],
       ['怎样判断', ['evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。', '缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。']],

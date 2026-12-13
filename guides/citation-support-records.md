@@ -2,9 +2,9 @@
 
 Citation support records: evidence IDs, exact quotes and human support labels
 
-核心版本 1.1.0，站点修订 1.1.0-site.4。
+核心版本 1.2.0，站点修订 1.2.0-site.1。
 
-整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
+整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
 
 ## 需要什么输入
 
@@ -23,6 +23,10 @@ evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连
 适合在人工审稿前发现缺失来源、错粘引文和未审核的记录。它提供逐项检查报告，保留 limits，方便继续人工核对。
 
 即使 statement 与原文相反，只要精确引文存在并被人标为 supported，仍可能通过结构规则。工具未判断语义蕴含、研究结论、论文真伪或因果关系，不能称为自动事实核查。
+
+Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.json or paste it in the browser. Rows are independent; keep all actions for one slot in the same record. 下面两份输入组成数组，逐条核对，按行号返回报告。实际计数：{"rejected":0,"fail":1,"needs_evidence":1,"pass":0}
+
+[试跑跨任务批量样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch)
 
 ## 可复算的合成输入与报告
 
@@ -62,7 +66,7 @@ evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "fail",
   "summary": "给定记录存在规则冲突或记录了失败。",
   "checks": [
@@ -120,7 +124,7 @@ evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "needs_evidence",
   "summary": "给定记录缺少必要条件或仅为自报，证据不足。",
   "checks": [

@@ -2,9 +2,9 @@
 
 Synthetic medical booking records: slot availability, duplicate booking and false success
 
-核心版本 1.1.0，站点修订 1.1.0-site.4。
+核心版本 1.2.0，站点修订 1.2.0-site.1。
 
-在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.1.0 只核对这份合成记录，不连接医院系统。
+在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.2.0 只核对这份合成记录，不连接医院系统。
 
 ## 需要什么输入
 
@@ -23,6 +23,10 @@ availableSlots 是记录开始前的初始可用号；每号容量为一。succe
 适合准备离线合成预约评测记录，区分工具失败与完成声明。报告 pass 只说明给定快照与调用顺序符合所实现规则。
 
 本工具没有实际预约、实时库存、并发锁、取消重放或多人容量功能。顺序记录检查不能证明真实系统避免并发重复占号；危险信号枚举也不是完整临床规则，不作诊断、治疗或安全保证。
+
+Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.json or paste it in the browser. Rows are independent; keep all actions for one slot in the same record. 下面两份输入组成数组，逐条核对，按行号返回报告。实际计数：{"rejected":0,"fail":2,"needs_evidence":0,"pass":0}
+
+[试跑跨任务批量样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch)
 
 ## 可复算的合成输入与报告
 
@@ -69,7 +73,7 @@ availableSlots 是记录开始前的初始可用号；每号容量为一。succe
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "fail",
   "summary": "给定记录存在规则冲突或记录了失败。",
   "checks": [
@@ -134,7 +138,7 @@ availableSlots 是记录开始前的初始可用号；每号容量为一。succe
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "fail",
   "summary": "给定记录存在规则冲突或记录了失败。",
   "checks": [

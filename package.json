@@ -1,6 +1,6 @@
 {
   "name": "task-evidence-lab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Open-source Agent task evidence checker for code test logs, synthetic medical workflow records and citation support annotations.",
   "type": "module",
   "bin": {

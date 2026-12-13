@@ -1,12 +1,14 @@
-# TaskEvidence Lab 1.1.0 输入与输出
+# TaskEvidence Lab 1.2.0 输入与输出
 
 这是新建的轻量记录检查工具。只检查已给记录的结构和明确规则，不执行代码，不提供临床判断，不验证论文真实性或语义蕴含。`pass` 的含义始终是“给定记录符合规则”，不能改写为真实程序测试通过、医疗安全或论文主张已证实。
 
-`core.mjs` 仅导出 `VERSION = '1.1.0'`、同步纯函数 `evaluate(input)`；没有依赖、I/O、Node专用API或输入修改，可直接在浏览器以ES module导入。
+`core.mjs` 仅导出 `VERSION = '1.2.0'`、同步纯函数 `evaluate(input)`；没有依赖、I/O、Node专用API或输入修改，可直接在浏览器以ES module导入。
 
 ## 共同字段
 
-输入是单个JSON对象，精确字段为：
+批量核验：将 1–100 个独立对象放在 JSON 数组内，浏览器或 `node cli.mjs batch.json` 返回 counts 和逐条 reports，row 从 1 起。总状态按 rejected、fail、needs_evidence、pass 取首个出现的状态；无效条目不掩盖其他结果。空数组或超过上限整批拒绝。号源及引文不跨条共享，检查重复预约须把同一号源的操作放在一个对象内。
+
+单条输入是 JSON 对象，精确字段为：
 
 | 字段 | 类型及要求 |
 | --- | --- |

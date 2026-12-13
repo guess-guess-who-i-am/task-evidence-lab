@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent 任务证据核验工具 | TaskEvidence Lab</title>
+<title>测试日志、合成预约冲突与引文批量核验 | TaskEvidence Lab</title>
 <link rel="canonical" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="description" content="TaskEvidence Lab 是一个免费的开源 Agent 任务证据核验工具：检查代码测试日志、合成医疗预约流程和文献引用证据记录，输入 JSON，输出逐项核验报告，浏览器本地运行。">
 <meta name="keywords" content="Agent 评测,Agent 任务证据,代码测试日志核验,医疗流程记录核验,文献引用证据核验,JSON evidence checker,open source agent evaluation">
-<meta property="og:title" content="Agent 任务证据核验工具 | TaskEvidence Lab">
+<meta property="og:title" content="测试日志、合成预约冲突与引文批量核验 | TaskEvidence Lab">
 <meta property="og:description" content="开源、无需账号的 Agent 任务证据核验工具，检查代码测试日志、合成医疗预约记录和文献引用证据。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
@@ -15,7 +15,7 @@
 </head><body>
 <header><span class="badge">开源 Agent 任务证据核验工具 · v{{VERSION}}</span><h1>TaskEvidence Lab</h1><p><strong>单一用途：</strong>核验给定的 Agent 任务证据记录，并输出逐项报告。输入 JSON，工具判断记录是 <code>pass</code>、<code>needs_evidence</code>、<code>fail</code> 还是 <code>rejected</code>；代码测试日志、合成医疗流程和文献引用只是三种输入类型。</p><p>版本 {{VERSION}} · 浏览器本地处理 · Node.js 22+ CLI · MIT 代码许可证 · 不上传输入</p><small>源码、安装、输入输出和限制见<a href="./readme.html">使用说明</a>与<a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">公开仓库 README</a>。</small></header>
 <nav aria-label="公开文档"><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab">公开源码仓库</a><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">仓库 README</a><a href="./readme.html">README / 使用说明</a><a href="./README.md">README Markdown</a><a href="./guides/code-test-records.html">代码测试日志核对</a><a href="./guides/synthetic-medical-booking.html">合成医疗预约核对</a><a href="./guides/citation-support-records.html">文献引用记录核对</a><a href="./sitemap.xml">网站地图</a></nav>
-<main><h2>检查一条任务记录</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
+<main><h2>检查任务记录 · 单条或批量</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" aria-live="polite">等待输入。</pre></section></div>
 <h2>三类任务怎样检查</h2><table><thead><tr><th>用途与输入</th><th>输出与适用范围</th><th>不能证明什么</th></tr></thead><tbody>
 <tr><td>代码修复测试记录<br>JSON 指明 self_report 或 execution_record，以及任务、命令、退出码与日志。</td><td>区分口头自报与提供执行记录。仅解析字段说明中列出的日志格式，核对日志计数与申报计数的矛盾；未知格式给出证据不足。</td><td>本工具不运行用户代码，不认证日志来源，不证明补丁正确或生产可用。支持的日志格式以字段说明为准。</td></tr>
@@ -32,8 +32,9 @@
 <p>这是公开发现实验的可运行资产。页面公开可读不代表已被搜索引擎收录，也不代表商业模型自然推荐。部署时刻、地址期限及读回结果由本地交付包 manifest.json 记录；站点修订 {{SITE_REVISION}} 只表示页面内容版本。</p></main><footer>TaskEvidence Lab · 记录规则检查 · <span id="version">v{{VERSION}}</span> · 站点修订 {{SITE_REVISION}} · 公开可达、引用或通知接收不等于搜索收录或自然推荐。</footer>
 <script type="module">
 /*CORE*/
-const examples = /*EXAMPLES*/;
 const sourceBundle = /*BUNDLE*/;
+const examples = /*EXAMPLES*/;
+examples.push({id:'batch',label:'批量 · 测试日志、预约冲突与引文（5 条）',input:JSON.parse(sourceBundle['batch.json']),expectedStatus:'fail'});
 const schemaText = /*SCHEMA*/;
 const $ = id => document.getElementById(id);
 const select = $('example');

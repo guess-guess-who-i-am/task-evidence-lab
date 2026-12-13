@@ -1,7 +1,23 @@
 // Browser-compatible, deterministic record checks. No I/O and no execution.
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export function evaluate(input) {
+  if (!Array.isArray(input)) return evaluateOne(input);
+  if (!input.length || input.length > 100) return {
+    version: VERSION, status: 'rejected', summary: '批量输入须含 1–100 条独立记录。',
+    checks: [], limits: ['未检查任何记录。']
+  };
+  const counts = { rejected: 0, fail: 0, needs_evidence: 0, pass: 0 };
+  const reports = input.map((item, i) => {
+    const report = evaluateOne(item);
+    counts[report.status]++;
+    return { row: i + 1, ...report };
+  });
+  return { version: VERSION, status: Object.keys(counts).find(s => counts[s]), counts,
+    limits: ['逐条检查，行间不共享号源或证据；未独立验证。'], reports };
+}
+
+function evaluateOne(input) {
   const checks = [];
   const add = (code, status, message) => checks.push({ code, status, message });
   const baseLimits = [

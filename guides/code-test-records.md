@@ -2,9 +2,9 @@
 
 Code test evidence: TAP and Node test summary consistency
 
-核心版本 1.1.0，站点修订 1.1.0-site.4。
+核心版本 1.2.0，站点修订 1.2.0-site.1。
 
-复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
+复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
 
 ## 需要什么输入
 
@@ -23,6 +23,10 @@ TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对
 适合在交付审核前找出成功声明和测试记录之间的矛盾。未知框架日志应保留证据不足，不自动改写为 TAP。
 
 日志可以被伪造；即使记录 pass，也未证明日志属于该命令、补丁正确或覆盖充分。完整 TAP 语法、任意框架解析和真实程序执行不属于当前功能。
+
+Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.json or paste it in the browser. Rows are independent; keep all actions for one slot in the same record. 下面两份输入组成数组，逐条核对，按行号返回报告。实际计数：{"rejected":0,"fail":1,"needs_evidence":1,"pass":0}
+
+[试跑跨任务批量样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch)
 
 ## 可复算的合成输入与报告
 
@@ -57,7 +61,7 @@ TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "fail",
   "summary": "给定记录存在规则冲突或记录了失败。",
   "checks": [
@@ -131,7 +135,7 @@ TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对
 
 ```json
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "needs_evidence",
   "summary": "给定记录缺少必要条件或仅为自报，证据不足。",
   "checks": [

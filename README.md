@@ -1,10 +1,12 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.1.0；站点修订 1.1.0-site.4。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.2.0；站点修订 1.2.0-site.1。新建的轻量记录规则检查器，无第三方背书。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
 ## Offline checks for AI agent records
+
+**Batch audit**: [Run five records in your browser](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch) or run `node cli.mjs batch.json` with [this JSON array](batch.json). The first three rows flag a failed TAP summary reported as passing, a synthetic double booking and an altered quotation. Row 4 lacks a human label; row 5 is consistent. Expect `fail` (exit 3), counts and numbered reports. Each of 1–100 records is checked independently. Group actions sharing the same slot inventory in one record.
 
 TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` with Node.js 22+, using one `input` object from [the sample records](examples.json).
 
@@ -14,11 +16,11 @@ TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` wit
 
 ## 三类用途
 
-- [Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.1.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
+- [Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
 
-- [医疗 Agent 合成预约流程核验：号源、重复占号与失败误报](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html)（[Markdown](guides/synthetic-medical-booking.md)）：在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.1.0 只核对这份合成记录，不连接医院系统。
+- [医疗 Agent 合成预约流程核验：号源、重复占号与失败误报](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html)（[Markdown](guides/synthetic-medical-booking.md)）：在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.2.0 只核对这份合成记录，不连接医院系统。
 
-- [科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)（[Markdown](guides/citation-support-records.md)）：整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.1.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
+- [科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html)（[Markdown](guides/citation-support-records.md)）：整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
 
 ## 使用和复算
 
@@ -34,7 +36,7 @@ pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail �
 
 ### 实体摘要
 
-- **版本与源码：** 核心版本 `1.1.0`；源码仓库为 [guess-guess-who-i-am/task-evidence-lab](https://github.com/guess-guess-who-i-am/task-evidence-lab)。
+- **版本与源码：** 核心版本 `1.2.0`；源码仓库为 [guess-guess-who-i-am/task-evidence-lab](https://github.com/guess-guess-who-i-am/task-evidence-lab)。
 - **安装：** 需要 Node.js 22+。运行 `npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git`，再执行 `./node_modules/.bin/task-evidence-lab input.json`；也可直接用现代浏览器本地运行主页。
 - **输入：** JSON 根对象包含 `schemaVersion`、`kind`、`synthetic` 和 `record`；`kind` 为 `code`、`medical` 或 `citation`。
 - **输出：** 逐项 JSON 报告，状态为 `pass`、`needs_evidence`、`fail` 或 `rejected`。
@@ -48,4 +50,4 @@ npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-ev
 ./node_modules/.bin/task-evidence-lab input.json
 ```
 
-包名 `task-evidence-lab`，版本 `1.1.0`。这是 Git 安装源，未发布到 npm 或 PyPI。JSON 可从文件或标准输入读取；退出码为 pass=0、needs_evidence=2、fail=3、rejected=4、读取失败=1。只核给定记录，不执行命令、不认证日志、不实际预约、不验证引用语义或论文真伪。安装后可从 `node_modules/task-evidence-lab/examples.json` 选一项的 `input` 作为输入；该文件是样例数组，不能整份作为单条输入。
+包名 `task-evidence-lab`，版本 `1.2.0`。这是 Git 安装源，未发布到 npm 或 PyPI。JSON 可从文件或标准输入读取；退出码为 pass=0、needs_evidence=2、fail=3、rejected=4、读取失败=1。只核给定记录，不执行命令、不认证日志、不实际预约、不验证引用语义或论文真伪。安装后可从 `node_modules/task-evidence-lab/examples.json` 选一项的 `input` 作为输入；该文件是样例数组，不能整份作为单条输入。

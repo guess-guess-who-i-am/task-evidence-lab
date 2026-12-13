@@ -20,7 +20,7 @@ for (const example of examples) {
     const report = core.evaluate(example.input);
     assert.equal(report.status, example.expectedStatus);
     assert.deepEqual(Object.keys(report), ['version', 'status', 'summary', 'checks', 'limits']);
-    assert.equal(report.version, '1.1.0');
+    assert.equal(report.version, '1.2.0');
     assert.ok(report.limits.some(x => x.includes('未独立')));
     assert.ok(report.checks.every(c => typeof c.code === 'string' && typeof c.message === 'string' && c.status in exitCodes));
     const result = run(JSON.stringify(example.input));
@@ -58,6 +58,20 @@ test('core runs without process, require, fetch or browser globals', async () =>
     const serialized = JSON.stringify(e.input);
     assert.equal(vm.runInContext(`evaluate(${serialized}).status`, context), e.expectedStatus);
   }
+});
+
+test('batch retains row evidence and fails closed on malformed siblings', () => {
+  const good = clone('code-consistent');
+  const rows = [clone('medical-booking-duplicate'), clone('citation-missing-label'), good];
+  assert.equal(run(JSON.stringify(rows)).status, 3);
+  const result = run(JSON.stringify([null, ...rows]));
+  assert.equal(result.status, 4);
+  const batch = JSON.parse(result.stdout);
+  assert.deepEqual(batch.counts, {rejected:1, fail:1, needs_evidence:1, pass:1});
+  rows.forEach((item,i) => assert.deepEqual(batch.reports[i+1], {row:i+2, ...core.evaluate(item)}));
+  assert.equal(core.evaluate([[good]]).status, 'rejected');
+  assert.equal(core.evaluate(Array(100).fill(good)).counts.pass, 100);
+  assert.equal(core.evaluate(Array(101).fill(good)).status, 'rejected');
 });
 
 test('bad root types, unknown fields/version/kind rejected; missing roots need evidence', () => {

@@ -7,6 +7,7 @@ import {evaluate} from './core.mjs';
 import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES} from './site-content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const names=['core.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
+names.push('batch.json','package.json');
 const source=Object.fromEntries(await Promise.all(names.map(async name=>[name,await readFile(path.join(root,name),'utf8')])));
 const encode=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const core=source['core.mjs'].replace(/\bexport\s+(?=(?:const|function)\b)/g,'');
@@ -26,7 +27,11 @@ for(const guide of GUIDES){
   let body=`<p lang="en">${esc(guide.english)}</p><p>${esc(guide.intro)}</p>`;
   let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
   for(const [heading,paragraphs] of guide.sections){body+=`<h2>${esc(heading)}</h2>`+paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');markdown+=`\n## ${heading}\n\n${paragraphs.join('\n\n')}\n`;}
-  body+='<h2>可复算的合成输入与报告</h2>';markdown+='\n## 可复算的合成输入与报告\n';
+  const pair = guide.examples.map(id=>examples.find(e=>e.id===id).input);
+  const result = evaluate(pair);
+  const note = `Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.json or paste it in the browser. Rows are independent; keep all actions for one slot in the same record. 下面两份输入组成数组，逐条核对，按行号返回报告。实际计数：${JSON.stringify(result.counts)}`;
+  body+=`<p>${esc(note)} · ${link(BASE_URL+'#batch','试跑跨任务批量样例')}</p><h2>可复算的合成输入与报告</h2>`;
+  markdown+=`\n${note}\n\n[试跑跨任务批量样例](${BASE_URL}#batch)\n\n## 可复算的合成输入与报告\n`;
   for(const id of guide.examples){
     const item=examples.find(e=>e.id===id);if(!item)throw Error('Missing documented example '+id);
     const report=evaluate(item.input);if(report.status!==item.expectedStatus)throw Error('Documented example mismatch '+id);
@@ -38,9 +43,7 @@ for(const guide of GUIDES){
   await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body));
   await writeFile(path.join(root,'dist/guides',guide.slug+'.md'),markdown);
 }
-const readme=`# TaskEvidence Lab · 任务证据实验室\n\n核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。新建的轻量记录规则检查器，无第三方背书。\n\n[打开工具](${BASE_URL}) · [公开源码仓库](${REPOSITORY}) · [HTML 使用说明](${BASE_URL}readme.html) · [字段说明](${BASE_URL}schema.md) · [网站地图](${BASE_URL}sitemap.xml)\n\n## 三类用途\n\n${GUIDES.map(g=>`- [${g.title}](${BASE_URL}guides/${g.slug}.html)（[Markdown](guides/${g.slug}.md)）：${g.intro}`).join('\n\n')}\n\n## 使用和复算\n\n无需依赖，使用 Node.js 22+。在本仓库根目录运行 \`node cli.mjs input.json\` 或 \`node --test test.mjs\`；\`node build.mjs\` 重建 dist/index.html 和静态文档。浏览器直接打开主页、选样例或输入 JSON 即可检查，输入不上传。27 个合成样例见 [examples.json](${BASE_URL}examples.json)。代码按 MIT，合成样例按 CC0-1.0。\n\n## 结果边界\n\npass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。代码日志只解析指定摘要格式且不执行或认证日志；医疗只接受合成流程，不连接医院、不预约或保证安全；引用只核精确片段与人工标签，不判断语义或真伪。\n\n${SITE_SCOPE}\n`;
-const gitInstall=source['README.md'].split('## 使用\n\n')[1].split('无需安装依赖')[0].trim();
-await writeFile(path.join(root,'dist/README.md'),readme+'\n## 从 Git 安装 CLI\n\n'+gitInstall+'\n');
+await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
 const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html')];

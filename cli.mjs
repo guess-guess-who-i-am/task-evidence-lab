@@ -6,7 +6,7 @@ import { evaluate, VERSION } from './core.mjs';
 // A JSON reader only. Input commands/logs are never executed.
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === '--help') {
-  stdout.write('TaskEvidence Lab ' + VERSION + '\nUsage: node cli.mjs [input.json|-]\nJSON from file or stdin; JSON report to stdout. Exit: pass=0, needs_evidence=2, fail=3, rejected=4, I/O=1. Supports TAP/Node test summaries and synthetic appointment records. No commands executed; no records authenticated.\n');
+  stdout.write('TaskEvidence Lab ' + VERSION + '\nUsage: node cli.mjs [input.json|-]\nJSON object or array (1-100 independent records) from file or stdin; JSON report to stdout. Exit: pass=0, needs_evidence=2, fail=3, rejected=4, I/O=1. Supports TAP/Node test summaries and synthetic appointment records. No commands executed; no records authenticated.\n');
 } else if (args.length > 1 || (args[0]?.startsWith('--'))) {
   stderr.write('Usage: node cli.mjs [input.json|-]\n');
   process.exitCode = 1;
@@ -19,7 +19,7 @@ if (args.length === 1 && args[0] === '--help') {
     try { input = JSON.parse(raw); }
     catch {
       const report = { version: VERSION, status: 'rejected', summary: '输入不是有效JSON。',
-        checks: [{ code: 'input.json', status: 'rejected', message: '请提供一个JSON对象。' }],
+        checks: [{ code: 'input.json', status: 'rejected', message: '请提供JSON对象或数组。' }],
         limits: ['未执行输入命令，未独立验证任何记录。'] };
       stdout.write(JSON.stringify(report, null, 2) + '\n');
       process.exitCode = 4;
