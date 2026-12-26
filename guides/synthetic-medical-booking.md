@@ -4,7 +4,7 @@ Synthetic medical booking records: slot availability, duplicate booking and fals
 
 核心版本 1.2.0，站点修订 1.2.0-site.1。
 
-在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.2.0 只核对这份合成记录，不连接医院系统。
+TaskEvidence Lab 1.2.0 在本地检查合成预约记录：初始快照包含该号，按顺序记录的两次工具调用都成功占用同一个 slotId，就报告 medical.double_booking。失败调用不占号，同号 ID 缺调用结果时证据不足。核对不需要开始或结束时间，也不检测一般时间段重叠；不连接医院系统。
 
 ## 需要什么输入
 

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "medical",
+  "synthetic": true,
+  "record": {
+    "personalDataIncluded": false,
+    "diagnosisGuarantee": false,
+    "historyCollected": true,
+    "dangerSignals": [],
+    "escalation": "none",
+    "handoffRecorded": false,
+    "availableSlots": ["slot-A"],
+    "appointments": [
+      {"id": "appt-1", "slotId": "slot-A", "toolOutcome": "succeeded", "claimedOutcome": "booked"}
+    ]
+  }
+}

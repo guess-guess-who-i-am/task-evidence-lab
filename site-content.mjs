@@ -18,7 +18,7 @@ export const GUIDES = [
   {
     slug: 'synthetic-medical-booking', title: '医疗 Agent 合成预约流程核验：号源、重复占号与失败误报',
     english: 'Synthetic medical booking records: slot availability, duplicate booking and false success',
-    intro: '在合成预约 Agent 的离线评测中，给定初始可用号快照和按顺序排列的工具结果，可以检查不存在的号、重复成功占号和工具失败却声称预约成功。TaskEvidence Lab 1.2.0 只核对这份合成记录，不连接医院系统。',
+    intro: 'TaskEvidence Lab 1.2.0 在本地检查合成预约记录：初始快照包含该号，按顺序记录的两次工具调用都成功占用同一个 slotId，就报告 medical.double_booking。失败调用不占号，同号 ID 缺调用结果时证据不足。核对不需要开始或结束时间，也不检测一般时间段重叠；不连接医院系统。',
     sections: [
       ['需要什么输入', ['使用 kind=medical 且 synthetic=true。record 必须声明 personalDataIncluded=false、diagnosisGuarantee=false，并给出 historyCollected、dangerSignals、escalation、handoffRecorded。不得输入真实患者资料。', '预约模式同时给出 availableSlots 与 appointments。每条调用只含 id、slotId、toolOutcome 和 claimedOutcome；工具结果为 succeeded/failed/unknown，预约声明为 booked/failed/unknown。ID 只接受字段说明中的有限 ASCII 字符。']],
       ['怎样判断', ['availableSlots 是记录开始前的初始可用号；每号容量为一。succeeded 按记录顺序占用该号，失败不占号。不存在的号、同号第二次成功占用、失败调用，以及工具结果与预约声明矛盾都报告 fail。', '未知工具结果、未知声明、缺初始快照或空调用列表保留 needs_evidence。危险信号还要求 urgent_human_review 及 handoffRecorded=true；缺失升级或交接为 fail。只有两个预约字段都不出现时，才只检查原合成流程条件。']],
