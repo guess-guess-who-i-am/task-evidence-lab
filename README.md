@@ -4,6 +4,37 @@
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
+## GitHub Action: check test reports and quoted sources before merging
+
+Use **TaskEvidence Lab** to fail a CI step when a JSON record disagrees with the evidence it cites. The same checker runs [in a browser](https://guess-guess-who-i-am.github.io/task-evidence-lab/) or locally with `node cli.mjs evidence.json`. No package install, API key, or model call is needed.
+
+```yaml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: guess-guess-who-i-am/task-evidence-lab@action-v1.0.0
+        with:
+          file: evidence.json
+```
+
+Add the job to a workflow and provide a [record](schema.md) in the checkout. Use a workspace-relative JSON file (up to 8 MiB; one record or an array of 1–100). Only `pass` succeeds. The step exposes `status` and `rows` for evaluated records. `needs_evidence`, `fail` and `rejected` stop the job by default, as do unreadable files or invalid JSON. The action logs status and rule identifiers, not the submitted text. Only use synthetic appointments.
+
+| What to check | Reproducible example | Result |
+|---|---|---|
+| A coding agent claims all tests passed, but a single TAP summary shows one failure and the exit code is zero | [CI input](skills/task-evidence-lab/assets/ci-log-contradiction.json) | `code.outcome_conflict` without re-running a patch |
+| A quotation exists in the supplied excerpts but is attributed to the wrong source ID | [wrong ID](fixtures/wrong-source.json) → [correct ID](fixtures/correct-source.json) | `citation.quote_mismatch` → `pass` changing only the reference |
+| Two successful calls reserve one synthetic slot | [booking input](guides/synthetic-booking-slot-id/inputs/confirmed-duplicate.json) | `medical.double_booking` without comparing time ranges |
+
+[Example workflow](.github/workflows/verify.yml) · [Public execution history](https://github.com/guess-guess-who-i-am/task-evidence-lab/actions/workflows/verify.yml). The checker does not validate log authenticity, infer semantic entailment, or contact a scheduling service.
+
+在合并前检查 JSON 记录：单份测试摘要与成功声明冲突、逐字引文归错来源、同一模拟号源重复确认都会使步骤失败。直接下载上表中的一份输入，在本地执行 `node cli.mjs 文件名.json` 可查看详细报告。只有记录符合规则才通过，这不代表任务在现实中已完成。
+
 ## Offline checks for AI agent records
 
 **Batch audit**: [Run five records in your browser](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch) or run `node cli.mjs batch.json` with [this JSON array](batch.json). The first three rows flag a failed TAP summary reported as passing, a synthetic double booking and an altered quotation. Row 4 lacks a human label; row 5 is consistent. Expect `fail` (exit 3), counts and numbered reports. Each of 1–100 records is checked independently. Group actions sharing the same slot inventory in one record.

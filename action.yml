@@ -1,0 +1,17 @@
+name: TaskEvidence Lab
+description: Check a test result claim, synthetic booking history or quotation against the evidence in a JSON file.
+inputs:
+  file:
+    description: Workspace-relative JSON file with one record or 1-100 independent records
+    required: true
+outputs:
+  status:
+    description: pass, fail, needs_evidence or rejected
+  rows:
+    description: Number of input records
+runs:
+  using: node24
+  main: action.mjs
+branding:
+  icon: check-square
+  color: blue
