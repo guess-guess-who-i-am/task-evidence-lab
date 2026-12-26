@@ -30,11 +30,11 @@ export const GUIDES = [
   },
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
-    english: 'Citation support records: evidence IDs, exact quotes and human support labels',
+    english: 'Exact quote attribution: if the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.',
     intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
     sections: [
       ['需要什么输入', ['使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。', 'supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户给定证据，reviewer 是用户给定记录；工具不联网核实原文或审核者身份。']],
-      ['怎样判断', ['evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。', '缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。']],
+      ['怎样判断', ['evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。 同一引文即使出现在另一份原文，也不能替代所引用的来源。点开下方样例：E1 写 20，E2 写 100；把“100 tasks”引为 E1 会得到 citation.quote_mismatch。只把 evidenceId 改为 E2，再点检查记录，样例通过记录规则；预置的人工标签不随之得到验证。', '缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。']],
       ['适用范围与反例', ['适合在人工审稿前发现缺失来源、错粘引文和未审核的记录。它提供逐项检查报告，保留 limits，方便继续人工核对。', '即使 statement 与原文相反，只要精确引文存在并被人标为 supported，仍可能通过结构规则。工具未判断语义蕴含、研究结论、论文真伪或因果关系，不能称为自动事实核查。']]
     ],
     examples: ['citation-wrong-quote', 'citation-missing-label']

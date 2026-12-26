@@ -1,6 +1,6 @@
 # 科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签
 
-Citation support records: evidence IDs, exact quotes and human support labels
+Exact quote attribution: if the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.
 
 核心版本 1.2.0，站点修订 1.2.0-site.1。
 
@@ -14,7 +14,7 @@ supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户
 
 ## 怎样判断
 
-evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。
+evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。 同一引文即使出现在另一份原文，也不能替代所引用的来源。点开下方样例：E1 写 20，E2 写 100；把“100 tasks”引为 E1 会得到 citation.quote_mismatch。只把 evidenceId 改为 E2，再点检查记录，样例通过记录规则；预置的人工标签不随之得到验证。
 
 缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。
 
@@ -30,7 +30,7 @@ Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.
 
 ## 可复算的合成输入与报告
 
-### 合成引用：引文未出现在给定原文
+### 合成引用：引文出现在另一来源
 
 [在工具中载入此样例](https://guess-guess-who-i-am.github.io/task-evidence-lab/#citation-wrong-quote)。预期记录状态 fail。
 
@@ -46,6 +46,10 @@ Batch audit: put the two inputs below in one JSON array. Run node cli.mjs input.
       {
         "id": "E1",
         "text": "Synthetic sample: 20 tasks."
+      },
+      {
+        "id": "E2",
+        "text": "Synthetic sample: 100 tasks."
       }
     ],
     "claims": [
