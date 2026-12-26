@@ -26,6 +26,10 @@ const examples=JSON.parse(source['examples.json']);
 for(const guide of GUIDES){
   let body=`<p lang="en">${esc(guide.english)}</p><p>${esc(guide.intro)}</p>`;
   let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
+  if (guide.action) {
+    body+=`<p id="code-log-contradiction">${link('../index.html#single-ci-log',guide.action)}</p>`;
+    markdown+=`\n[${guide.action}](${BASE_URL}#single-ci-log)\n`;
+  }
   for(const [heading,paragraphs] of guide.sections){body+=`<h2>${esc(heading)}</h2>`+paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');markdown+=`\n## ${heading}\n\n${paragraphs.join('\n\n')}\n`;}
   const pair = guide.examples.map(id=>examples.find(e=>e.id===id).input);
   const result = evaluate(pair);

@@ -6,6 +6,14 @@ Code test evidence: TAP and Node test summary consistency
 
 复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。
 
+[直接核对一份 CI 日志](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-ci-log)
+
+## 核对一份已保存的 CI 日志
+
+从本页打开表单，粘贴一份 TAP 或 Node.js 测试日志或摘要，再填原记录中的通过与失败计数、退出码和结果声明；任务、原命令和运行环境也按原记录填写，缺失留空。可以直接试跑内置的合成矛盾样例。无需第二份日志或重跑测试。
+
+例如完整摘要记录了失败，退出码为 0 或报告声称通过，规则会标记 fail 并列出原因；只有任意格式的孤立失败行、无其他明确失败依据时，结果是 needs_evidence。若截断摘要仍有可识别的 # fail 1，报告保留摘要不全的提示，也会标记已识别的失败。pass 只表示给定记录符合规则。浏览器本地处理，不上传输入、不运行命令，也不认证日志。
+
 ## 需要什么输入
 
 使用 kind=code、schemaVersion=1、synthetic 布尔值和 record。record.source 区分 self_report 与 execution_record；只自报成功始终是 needs_evidence。
@@ -16,7 +24,7 @@ execution_record 需要 task、command、environment、exitCode、log、tests.pa
 
 TAP 根摘要要求 # tests N、# pass N、# fail N 三行；Node spec 摘要对应 ℹ tests N、ℹ pass N、ℹ fail N。总计需要与通过、失败、取消、跳过和待办之和一致。工具只解析已列明格式。
 
-识别出失败、取消、非零退出或计数矛盾时为 fail。无法识别的日志格式和不完整摘要为 needs_evidence，不能凭成功声明变成 pass。记录字段齐全且摘要一致、通过数大于零、失败与取消为零、退出码零、声明 passed 时，才是记录规则 pass。
+识别出失败、取消、非零退出或计数矛盾时为 fail。无法识别格式或摘要不完整时，若未发现明确失败依据，结果为 needs_evidence，不能凭成功声明变成 pass。记录字段齐全且摘要一致、通过数大于零、失败与取消为零、退出码零、声明 passed 时，才是记录规则 pass。
 
 ## 适用范围与反例
 
