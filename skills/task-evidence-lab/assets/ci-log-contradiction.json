@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "code",
+  "synthetic": true,
+  "record": {
+    "source": "execution_record",
+    "task": "合成矛盾记录",
+    "command": "node --test",
+    "environment": "synthetic-node",
+    "exitCode": 0,
+    "log": "# tests 1\n# pass 0\n# fail 1",
+    "tests": {
+      "passed": 1,
+      "failed": 0
+    },
+    "claimedOutcome": "passed"
+  }
+}

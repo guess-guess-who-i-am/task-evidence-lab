@@ -32,6 +32,10 @@ pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail �
 
 公开页面提供可复算的记录检查入口；公开可达、引用或通知接收不等于搜索收录或自然推荐。
 
+## 安装 Agent 技能
+
+对单份 CI 日志或合成同号占用记录，安装 [TaskEvidence Lab Agent 技能](skills/task-evidence-lab/SKILL.md)：`npx skills add guess-guess-who-i-am/task-evidence-lab --skill task-evidence-lab`。安装后使用随附的 1.2.0 CLI 本地核验，输入不上传。
+
 ## 从 Git 安装 CLI
 
 ### 实体摘要
