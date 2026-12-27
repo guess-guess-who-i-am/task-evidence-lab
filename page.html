@@ -30,7 +30,7 @@ html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en) main > :not(#batch
 <main><section id="single-ci-log" aria-labelledby="ci-title">
 <p id="ci-brand" hidden>TaskEvidence Lab · <a href="guides/code-test-records-en.html">Instructions and limits</a></p>
 <h2 id="ci-title" data-en="Check one saved CI test log">核对单份 CI 测试日志</h2>
-<p data-en="Paste a saved TAP or Node.js test summary and fill in the reported fields. Leave missing fields blank. No second log or rerun is required.">粘贴保存的 TAP 或 Node.js 测试日志，按原记录填写申报计数、退出码和结果声明。没有的字段留空，不必准备第二份日志或重跑测试。直接核对后，可在下方查看和下载同一份报告。</p>
+<p data-en="Paste a saved TAP or Node.js test summary and fill in the reported fields. For a passing result, include the task, original command, recorded environment, counts, exit code and claimed result. Leave unknown fields blank. No second log or rerun is required.">粘贴保存的 TAP 或 Node.js 测试日志，按原记录填写申报计数、退出码和结果声明。没有的字段留空，不必准备第二份日志或重跑测试。直接核对后，可在下方查看和下载同一份报告。</p>
 <form id="ci-form" autocomplete="off">
 <label for="ci-log" data-en="Saved log or summary">保存的日志或摘要</label><textarea id="ci-log" spellcheck="false"></textarea>
 <div class="workspace">
