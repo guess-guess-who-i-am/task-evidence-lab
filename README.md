@@ -67,7 +67,9 @@ pass 仅表示给定记录规则通过；needs_evidence 是证据不足，fail �
 
 ## 安装 Agent 技能
 
-对单份 CI 日志或合成同号占用记录，安装 [TaskEvidence Lab Agent 技能](skills/task-evidence-lab/SKILL.md)：`npx skills add guess-guess-who-i-am/task-evidence-lab --skill task-evidence-lab`。安装后使用随附的 1.2.0 CLI 本地核验，输入不上传。
+对单份 CI 日志、合成同号占用记录或批量逐字引文，安装 [TaskEvidence Lab Agent 技能](skills/task-evidence-lab/SKILL.md)：`npx skills add guess-guess-who-i-am/task-evidence-lab --skill task-evidence-lab`。安装后使用随附的 1.2.0 CLI 本地核验，输入不上传。
+
+**Batch quotation verification (offline).** Open the [Skill instructions](skills/task-evidence-lab/SKILL.md#verify-quotations-against-supplied-excerpts-in-a-batch). From the repository root, run `node skills/task-evidence-lab/scripts/cli.mjs skills/task-evidence-lab/assets/quote-batch.json`. The [synthetic input](skills/task-evidence-lab/assets/quote-batch.json) demonstrates three cases: an exact quote still awaiting human review, a quote only found under a different source ID, and an unknown source ID. Supply numbered source excerpts and verbatim quotations. The tool checks exact text in the referenced excerpt; it does not fetch papers or judge whether the excerpt supports a claim.
 
 ## 从 Git 安装 CLI
 
