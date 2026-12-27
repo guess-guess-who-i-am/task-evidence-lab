@@ -41,6 +41,16 @@ type Report struct {
 // Evaluate checks one JSON record or an array of 1 to 100 independent records.
 // Malformed JSON and runtime failures return errors. Invalid record shapes
 // produce rejected; missing proof produces needs_evidence. Gate on pass only.
+//
+// In the saved CI report below, the TAP summary says "# fail 1" despite
+// exit code 0 and a claim that all tests passed. The result is fail
+// (code.outcome_conflict). This checks the record, not the patch:
+// no tests are rerun and the log is not authenticated.
+//
+// Run locally from the repository root with Go 1.22+ and Node.js 22+
+// on PATH. The Go Playground lacks Node.js.
+//
+//	go test -v -run '^ExampleEvaluate$' .
 func Evaluate(ctx context.Context, input []byte) (Report, error) {
 	if !json.Valid(input) {
 		return Report{}, fmt.Errorf("invalid evidence JSON")
@@ -70,6 +80,15 @@ type Quotation struct{ SourceID, Text string }
 // VerifyQuotes preserves the input order; Reports[i] corresponds to quotes[i].
 // Exact matches still need human review. Unknown source IDs and misattributed
 // quotes are failures. Supply 1–100 quotations and non-blank IDs and excerpts.
+//
+// Only an exact, contiguous match in the cited excerpt counts. Below,
+// "Five" occurs in a (needs_evidence pending human review). Citing b
+// fails even though a contains it. The unknown ID x also fails.
+//
+// Run locally from the repository root with Go 1.22+ and Node.js 22+
+// on PATH. The Go Playground lacks Node.js.
+//
+//	go test -v -run '^ExampleVerifyQuotes$' .
 func VerifyQuotes(ctx context.Context, sources map[string]string, quotes []Quotation) (Report, error) {
 	if len(quotes) > 100 {
 		return Report{}, fmt.Errorf("at most 100 quotes")
