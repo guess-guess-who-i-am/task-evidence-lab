@@ -54,17 +54,17 @@ export const QUOTE_GUIDE_EN = {
   description: 'Check whether each quotation appears verbatim in the source excerpt it cites. Try three examples in a browser form that keeps the text on your device.',
   intro: 'Use TaskEvidence Lab before human review of reports or research notes. Provide the excerpts and the source ID cited by each quotation. The form flags a missing or unknown ID and a quotation that does not appear in the excerpt it cites.',
   steps: [
-    'Under 原文片段 (Source excerpts), enter a unique 原文 ID (Source ID) and the full 原文文本 (Source text) for each excerpt. Click 添加原文 (Add source) for each additional excerpt.',
-    'Under 待核引文 (Quotations to check), fill 所指来源 ID (Cited source ID) and 引文文本 (Quotation text) for each quotation. Use the ID printed in the report. Paste the text exactly, without adding quotation marks unless they are part of the excerpt. Click 添加引文 (Add quotation) for each additional row.',
-    'Click 核对全部引文 (Check all quotations). Read the numbered results under 完整记录 (Full record). The row numbers correspond to the quotation rows you entered.'
+    'Under Source excerpts, enter a unique Source ID and the full Source text for each excerpt. Click Add source for each additional excerpt.',
+    'Under Quotations to check, fill Cited source ID and Quotation text for each quotation. Use the ID printed in the report. Paste the text exactly, without adding quotation marks unless they are part of the excerpt. Click Add quotation for each additional row.',
+    'Click Check all quotations. Read the numbered results under Full record. The row numbers correspond to the quotation rows you entered.'
   ],
   sources: [
     ['S1', 'The pilot processed 20 records.'],
     ['S2', 'The second run processed 100 records.']
   ],
   cases: [
-    ['S2', 'processed 100 records', '逐字匹配（待人工判断）', 'Verbatim match; human review still required.'],
-    ['S9', 'processed 100 records', '来源 ID 不存在', 'Unknown source ID: no excerpt was supplied as S9.'],
-    ['S1', 'processed 100 records', '引文不在所指原文中', 'The quotation is absent from the cited excerpt. It appears in S2, which does not make it a match for S1.']
+    ['S2', 'processed 100 records', 'Verbatim match; human review still required.'],
+    ['S9', 'processed 100 records', 'Unknown source ID: no excerpt was supplied as S9.'],
+    ['S1', 'processed 100 records', 'The quotation is absent from the cited excerpt. It appears in S2, which does not make it a match for S1.']
   ]
 };

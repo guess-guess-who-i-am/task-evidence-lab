@@ -57,19 +57,19 @@ for(const guide of GUIDES){
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
 const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`;
 const englishBody=`<p>${esc(intro)}</p>
-<p>${link('../index.html#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} (the form is in Chinese).</p>
+<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')}.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
 <ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
 <h2>Try three results with two synthetic excerpts</h2>
 <p>Enter these two sources once:</p>
 <ul>${sources.map(([id,text])=>`<li><code>${esc(id)}</code>: <code>${esc(text)}</code></li>`).join('')}</ul>
-<p>Add these three quotation rows in order, then click 核对全部引文 (Check all quotations):</p>
-<ol>${cases.map(([id,text,visible,meaning])=>`<li><code>${esc(id)}</code> · <code>${esc(text)}</code><br><strong lang="zh-CN">${esc(visible)}</strong> — ${esc(meaning)}</li>`).join('')}</ol>
-<p>A blank cited ID produces 缺少来源 ID (Missing source ID). Duplicate IDs in the source list must be corrected before checking.</p>
+<p>Add these three quotation rows in order, then click Check all quotations:</p>
+<ol>${cases.map(([id,text,meaning])=>`<li><code>${esc(id)}</code> · <code>${esc(text)}</code><br>${esc(meaning)}</li>`).join('')}</ol>
+<p>A blank cited ID produces “Missing source ID.” Duplicate IDs in the source list must be corrected before checking.</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
-<p>If you run only the matching row, the full record still shows <code>needs_evidence</code>: the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>`;
+<p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>`;
 await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePath,englishBody,{
   lang:'en',description,alternates:quoteAlternates,nav:englishNav
 }));
