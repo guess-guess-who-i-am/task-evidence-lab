@@ -12,4 +12,11 @@
 <p>A blank cited ID produces “Missing source ID.” Duplicate IDs in the source list must be corrected before checking.</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
-<p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>
+<p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
+<h2>Check quotations in Go</h2>
+<p>Pass a map of source IDs to excerpts and 1–100 quotations to <code>evidence.VerifyQuotes</code>. Each quotation needs a source ID and the exact text. Results follow the input order.</p>
+<p>Run <a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.3.0/evidence_test.go#L11-L23">ExampleVerifyQuotes (Go v1.3.0)</a> in a fresh directory. The Go adapter runs the embedded checker locally and requires Go 1.22+ and Node.js 22+ on PATH.</p>
+<pre><code>git clone --depth 1 --branch v1.3.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+cd task-evidence-lab
+go test -v -run '^ExampleVerifyQuotes$' .</code></pre>
+<p>Expect <code>PASS</code> when the three rows match the expected results: “Five” occurs in source a (<code>1 needs_evidence</code>, pending human review), not in b (<code>2 fail</code>), and x is unknown (<code>3 fail</code>).</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>

@@ -6,4 +6,11 @@
 # pass 0
 # fail 1</pre>
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
-<h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>
+<h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
+<h2>Check a saved CI record in Go</h2>
+<p>Pass the JSON bytes of a <code>kind: code</code> record to <code>evidence.Evaluate</code>. Include the saved TAP or Node.js summary, reported counts, exit code and result. The checker reads the command as text and never executes it.</p>
+<p>Run <a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.3.0/evidence_test.go#L24-L32">ExampleEvaluate (Go v1.3.0)</a> in a fresh directory. The Go adapter runs the embedded checker locally and requires Go 1.22+ and Node.js 22+ on PATH.</p>
+<pre><code>git clone --depth 1 --branch v1.3.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+cd task-evidence-lab
+go test -v -run '^ExampleEvaluate$' .</code></pre>
+<p>Expect <code>PASS</code> from Go because the example checks that <code>Report.Status</code> is <code>fail</code>: the summary reports one failure despite the success claim and exit code 0. A nil Go error only means the check ran.</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>

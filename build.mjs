@@ -64,6 +64,10 @@ for(const guide of GUIDES){
 }
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
 const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`;
+const goExample=(name,lines)=>`<p>Run ${link(REPOSITORY+'/blob/v1.3.0/evidence_test.go#'+lines,'Example'+name+' (Go v1.3.0)')} in a fresh directory. The Go adapter runs the embedded checker locally and requires Go 1.22+ and Node.js 22+ on PATH.</p>
+<pre><code>git clone --depth 1 --branch v1.3.0 ${REPOSITORY}.git
+cd task-evidence-lab
+go test -v -run '^Example${name}$' .</code></pre>`;
 const englishBody=`<p>${esc(intro)}</p>
 <p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')}.</p>
 <h2>How to check a batch</h2>
@@ -77,7 +81,11 @@ const englishBody=`<p>${esc(intro)}</p>
 <p>A blank cited ID produces “Missing source ID.” Duplicate IDs in the source list must be corrected before checking.</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
-<p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>`;
+<p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
+<h2>Check quotations in Go</h2>
+<p>Pass a map of source IDs to excerpts and 1–100 quotations to <code>evidence.VerifyQuotes</code>. Each quotation needs a source ID and the exact text. Results follow the input order.</p>
+${goExample('VerifyQuotes','L11-L23')}
+<p>Expect <code>PASS</code> when the three rows match the expected results: “Five” occurs in source a (<code>1 needs_evidence</code>, pending human review), not in b (<code>2 fail</code>), and x is unknown (<code>3 fail</code>).</p>`;
 await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePath,englishBody,{
   lang:'en',description,alternates:quoteAlternates,nav:englishNav
 }));
@@ -90,7 +98,11 @@ const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary
 # pass 0
 # fail 1</pre>
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
-<h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>`;
+<h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
+<h2>Check a saved CI record in Go</h2>
+<p>Pass the JSON bytes of a <code>kind: code</code> record to <code>evidence.Evaluate</code>. Include the saved TAP or Node.js summary, reported counts, exit code and result. The checker reads the command as text and never executes it.</p>
+${goExample('Evaluate','L24-L32')}
+<p>Expect <code>PASS</code> from Go because the example checks that <code>Report.Status</code> is <code>fail</code>: the summary reports one failure despite the success claim and exit code 0. A nil Go error only means the check ran.</p>`;
 await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,enCiPath,ciBody,{
   lang:'en',about:'CI test evidence',description:CI_GUIDE_EN.description,alternates:ciAlternates,
   nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')}</nav>`
