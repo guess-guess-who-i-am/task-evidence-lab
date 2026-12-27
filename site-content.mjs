@@ -1,4 +1,9 @@
-export const SITE_REVISION = '1.2.0-site.2';
+export const SITE_REVISION = '1.2.0-site.3';
+export const BOOKING_GUIDE_EN = {
+  slug: 'synthetic-medical-booking-en',
+  title: 'Find duplicate confirmed appointments in a synthetic booking export',
+  description: 'Paste slot IDs and booking statuses from a synthetic CSV or spreadsheet into a local browser checker. Find repeated confirmations for the same slot ID.',
+};
 export const CI_GUIDE_EN = {
   slug: 'code-test-records-en',
   title: 'Check a saved CI test log against an all-tests-passed claim',

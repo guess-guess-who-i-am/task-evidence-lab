@@ -2,7 +2,7 @@
 
 Paste a two-column synthetic appointment export (slot ID and booking status) to find repeated successful records by source line in your browser. No SQL or starting inventory is needed for this export check. Unknown or missing statuses stay unresolved; the separate snapshot check uses tool outcomes and initial availability.
 
-核心版本 1.2.0，站点修订 1.2.0-site.1。
+核心版本 1.2.0，站点修订 1.2.0-site.3。
 
 只有号源编号和预约状态时，直接粘贴两列合成导出。TaskEvidence Lab 在浏览器里找出同号数条明确成功的记录，给出原文行号，无需 SQL 或初始库存。有初始快照和工具结果时，可另用完整预约核验。
 

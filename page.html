@@ -20,7 +20,7 @@
 #quote-batch-form input{box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
 #quote-batch-form textarea{min-height:5rem}
 #quote-batch-result{overflow-wrap:anywhere}
-html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en) main > :not(#batch-quote),html.ci-en main > :not(#single-ci-log){display:none}
+html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en,.booking-en) main > :not(#batch-quote),html.ci-en main > :not(#single-ci-log),html.booking-en main > :not(#booking-export){display:none}
 #ci-checks{min-height:0;max-height:22rem;overflow:auto}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
@@ -101,16 +101,17 @@ html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en) main > :not(#batch
 </form>
 <p>这里只核对号源和调用。病史采集、危险信号、升级和交接没有填入；下方整份流程报告会列出缺项。输入在本地浏览器处理。</p>
 </section><section id="booking-export" aria-labelledby="booking-export-title">
-<h2 id="booking-export-title">仅核对合成导出记录</h2>
+<p id="booking-export-brand" hidden>TaskEvidence Lab</p>
+<h2 id="booking-export-title" data-en="Check a synthetic booking export">仅核对合成导出记录</h2>
 <form id="booking-export-form" autocomplete="off">
-<label for="booking-export-input">两列导出（号源编号、预约状态）</label>
+<label for="booking-export-input" data-en="Two-column export (slot ID, status)">两列导出（号源编号、预约状态）</label>
 <textarea id="booking-export-input" rows="5" maxlength="50000" spellcheck="false" aria-describedby="booking-export-hint" placeholder="号源编号,预约状态&#10;slot-demo,成功&#10;slot-demo,成功"></textarea>
-<small id="booking-export-hint">粘贴表格两列或 CSV；每条一行，可带表头。成功、预约成功、已预约、success、succeeded、booked、confirmed、已确认计为成功；失败、预约失败、failed、failure 不计。其他状态，包括空白，待核对。</small>
-<nav><label><input id="booking-export-synthetic" type="checkbox" required> 这些是合成记录，不含真实患者资料。</label></nav>
-<button id="booking-export-run" type="submit" class="primary" disabled>核对导出记录</button>
+<small id="booking-export-hint" data-en="Paste two spreadsheet columns or CSV, with one record per line. An optional header is slot_id,status. Confirmed, booked, success and succeeded count as successful; failed and failure do not. Missing or other statuses need review.">粘贴表格两列或 CSV；每条一行，可带表头。成功、预约成功、已预约、success、succeeded、booked、confirmed、已确认计为成功；失败、预约失败、failed、failure 不计。其他状态，包括空白，待核对。</small>
+<nav><label><input id="booking-export-synthetic" type="checkbox" required> <span data-en="These are synthetic records and contain no real patient data.">这些是合成记录，不含真实患者资料。</span></label></nav>
+<button id="booking-export-run" data-en="Check booking export" type="submit" class="primary" disabled>核对导出记录</button>
 <div id="booking-export-result" role="status" tabindex="-1"></div>
 </form>
-<p>输入只在浏览器处理。结果只说明导出里写了什么，不核实库存、工具调用或取消记录。有初始可用号和工具结果时，可另做<a href="#single-booking">完整快照核验</a>。</p>
+<p data-en="Data stays in your browser. The checker compares the recorded slot IDs and statuses. It does not check time overlaps, inventory, tool calls or cancellations.">输入只在浏览器处理。结果只说明导出里写了什么，不核实库存、工具调用或取消记录。有初始可用号和工具结果时，可另做<a href="#single-booking">完整快照核验</a>。</p>
 </section><h2>检查任务记录 · 单条或批量</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" tabindex="-1" aria-live="polite">等待输入。</pre></section></div>
 <h2>三类任务怎样检查</h2><table><thead><tr><th>用途与输入</th><th>输出与适用范围</th><th>不能证明什么</th></tr></thead><tbody>
@@ -321,6 +322,36 @@ $('booking-form').onsubmit = event => {
 };
 $('booking-run').disabled = false;
 const exportResult = $('booking-export-result');
+const bookingEnglish = selectedId === 'booking-export' && new URLSearchParams(location.search).get('lang') === 'en';
+if (bookingEnglish) {
+  for (const node of $('booking-export').querySelectorAll('[data-en]')) node.textContent = node.dataset.en;
+  $('booking-export-brand').hidden = false;
+  $('booking-export-input').placeholder = 'slot_id,status\nslot-demo,confirmed\nslot-demo,confirmed';
+  document.documentElement.classList.add('booking-en');
+  document.documentElement.lang = 'en';
+  document.title = `${$('booking-export-title').textContent} | TaskEvidence Lab`;
+}
+const exportText = bookingEnglish ? {
+  malformed: row => `Needs evidence: invalid quoting or columns on line ${row}. Use one line per record.`,
+  invalid: row => `Line ${row}: invalid columns or slot ID.`,
+  badStatus: (row,status) => `Line ${row}: ${status ? 'unrecognized booking status' : 'missing booking status'}.`,
+  duplicates: n => `Found ${n} slot ${n === 1 ? 'ID' : 'IDs'} with duplicate successful records.`,
+  empty: 'Needs evidence: no booking records.',
+  unresolved: 'No duplicate successful records among the lines that could be checked.',
+  clear: 'No duplicate successful records in the supplied export.',
+  rows: (slot,rows) => `${slot}: lines ${rows.join(', ')} were recorded as successful.`,
+  caution: 'Needs evidence: ',
+} : {
+  malformed: row => `证据不足：第 ${row} 行的引号或列格式无效。每条记录须占一行，请修正后重试。`,
+  invalid: row => `第 ${row} 行：列格式或号源编号无效。`,
+  badStatus: (row,status) => `第 ${row} 行：${status ? '预约状态无法识别' : '缺少预约状态'}。`,
+  duplicates: n => `发现 ${n} 个号源有重复成功记录。`,
+  empty: '证据不足：没有预约记录。',
+  unresolved: '当前可核对的行中未发现重复成功记录。',
+  clear: '给定导出未发现重复成功记录。',
+  rows: (slot,rows) => `${slot}：第 ${rows.join('、')} 行均记录成功。`,
+  caution: '证据不足：',
+};
 $('booking-export-form').oninput = () => { exportResult.textContent = ''; };
 $('booking-export-form').onsubmit = event => {
   event.preventDefault();
@@ -343,7 +374,7 @@ $('booking-export-form').onsubmit = event => {
     const row = i + 1;
     const match = recordPattern.exec(line);
     if (!match && line.includes('"')) {
-      exportResult.textContent = `证据不足：第 ${row} 行的引号或列格式无效。每条记录须占一行，请修正后重试。`;
+      exportResult.textContent = exportText.malformed(row);
       exportResult.focus();
       return;
     }
@@ -354,20 +385,20 @@ $('booking-export-form').onsubmit = event => {
     firstRow = false;
     if (header) continue;
     records++;
-    if (!match || !validBookingId(slot)) unresolved.push(`第 ${row} 行：列格式或号源编号无效。`);
+    if (!match || !validBookingId(slot)) unresolved.push(exportText.invalid(row));
     else if (successful.has(status)) recordBookingSuccess(groups, slot, row);
-    else if (!failed.has(status)) unresolved.push(`第 ${row} 行：${status ? '预约状态无法识别' : '缺少预约状态'}。`);
+    else if (!failed.has(status)) unresolved.push(exportText.badStatus(row,status));
   }
   const duplicates = [...groups].filter(([, rows]) => rows.length > 1);
   exportResult.textContent = '';
   const summary = document.createElement('p');
-  summary.textContent = duplicates.length ? `发现 ${duplicates.length} 个号源有重复成功记录。` :
-    !records ? '证据不足：没有预约记录。' : unresolved.length ? '当前可核对的行中未发现重复成功记录。' : '给定导出未发现重复成功记录。';
+  summary.textContent = duplicates.length ? exportText.duplicates(duplicates.length) :
+    !records ? exportText.empty : unresolved.length ? exportText.unresolved : exportText.clear;
   exportResult.append(summary);
   if (duplicates.length || unresolved.length) {
     const details = document.createElement('ul');
-    for (const message of [...duplicates.map(([slot, rows]) => `${slot}：第 ${rows.join('、')} 行均记录成功。`),
-      ...unresolved.map(message => '证据不足：' + message)]) {
+    for (const message of [...duplicates.map(([slot, rows]) => exportText.rows(slot,rows)),
+      ...unresolved.map(message => exportText.caution + message)]) {
       const item = document.createElement('li');
       item.textContent = message;
       details.append(item);

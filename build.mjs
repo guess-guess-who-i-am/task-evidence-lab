@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {VERSION} from './core.mjs';
 import {evaluate} from './core.mjs';
-import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES, QUOTE_GUIDE_EN, CI_GUIDE_EN} from './site-content.mjs';
+import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES, QUOTE_GUIDE_EN, CI_GUIDE_EN, BOOKING_GUIDE_EN} from './site-content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const names=['core.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
 names.push('batch.json','package.json');
@@ -31,10 +31,14 @@ const enQuotePath=`guides/${QUOTE_GUIDE_EN.slug}.html`;
 const zhQuotePath=`guides/${quoteGuide.slug}.html`;
 const quoteAlternates=[['en',enQuotePath],['zh-CN',zhQuotePath]].map(([lang,relative])=>
   `<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
+const bookingGuide=GUIDES.find(g=>g.slug==='synthetic-medical-booking');
+const enBookingPath=`guides/${BOOKING_GUIDE_EN.slug}.html`;
+const bookingAlternates=[['en',enBookingPath],['zh-CN',`guides/${bookingGuide.slug}.html`]].map(([lang,relative])=>`<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
 for(const guide of GUIDES){
   const localized=guide===quoteGuide;
   let body=`<p lang="en">${esc(guide.english)}</p><p>${esc(guide.intro)}</p>`;
   if(guide===ciGuide) body=`<p><a href="${CI_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(CI_GUIDE_EN.title)}</a></p>`+body;
+  if(guide===bookingGuide) body=`<p><a href="${BOOKING_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(BOOKING_GUIDE_EN.title)}</a></p>`+body;
   if(localized) body=`<p><a href="${QUOTE_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(QUOTE_GUIDE_EN.title)}</a></p>`+body;
   let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
   for (const {anchor,target,label} of [guide.batchAction,guide.action,guide.exportAction].filter(Boolean)) {
@@ -55,7 +59,7 @@ for(const guide of GUIDES){
   }
   body+=`<h2>字段、源码与其他用途</h2><p>${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'guides/'+guide.slug+'.md','本页 Markdown')} · ${link(REPOSITORY+'/blob/main/README.md','仓库 README')}</p>${navigation}`;
   markdown+=`\n## 字段、源码与其他用途\n\n[运行工具](${BASE_URL}) · [完整字段说明](${BASE_URL}schema.md) · [公开仓库](${REPOSITORY}) · [README](${BASE_URL}README.md) · [网站地图](${BASE_URL}sitemap.xml)\n\n${GUIDES.map(g=>`[${g.title}](${BASE_URL}guides/${g.slug}.html)`).join(' · ')}\n`;
-  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body,localized?{alternates:quoteAlternates}:guide===ciGuide?{alternates:ciAlternates}:undefined));
+  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body,localized?{alternates:quoteAlternates}:guide===ciGuide?{alternates:ciAlternates}:guide===bookingGuide?{alternates:bookingAlternates}:undefined));
   await writeFile(path.join(root,'dist/guides',guide.slug+'.md'),markdown);
 }
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
@@ -91,8 +95,19 @@ await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,e
   lang:'en',about:'CI test evidence',description:CI_GUIDE_EN.description,alternates:ciAlternates,
   nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')}</nav>`
 }));
+const bookingBody=`<p>TaskEvidence Lab checks a two-column synthetic appointment export for repeated successful rows with the same slot ID. You do not need the original availability snapshot or timestamps. Data stays in your browser.</p>
+<p>${link('../index.html?lang=en#'+bookingGuide.exportAction.target,'Open the booking export checker')}.</p>
+<h2>Check a CSV or spreadsheet export</h2><ol><li>Paste two columns, slot ID and status, as CSV or tab-separated text. Keep one appointment per line. The optional header can be <code>slot_id,status</code>.</li><li>Confirm the records are synthetic and contain no real patient data.</li><li>Click Check booking export. The checker lists duplicate slot IDs and the lines that were recorded as successful.</li></ol>
+<h2>Try two confirmations for the same slot</h2><pre>slot_id,status
+slot-demo,confirmed
+slot-demo,confirmed</pre><p>The report flags lines 2 and 3. Change one status to <code>failed</code> and the duplicate disappears. Change it to <code>pending</code> and that line needs more evidence.</p>
+<h2>What the result means</h2><p>Statuses such as <code>confirmed</code>, <code>booked</code>, <code>success</code> and <code>succeeded</code> count as success. <code>failed</code> and <code>failure</code> do not count. Unrecognized or missing statuses are reported separately.</p><p>This comparison checks exact slot IDs as recorded. It does not match overlapping time ranges with different IDs, make appointments, check real inventory or verify which calls ran. It is for synthetic records only.</p>`;
+await writeFile(path.join(root,'dist',enBookingPath),documentPage(BOOKING_GUIDE_EN.title,enBookingPath,bookingBody,{
+  lang:'en',about:'Duplicate confirmations in synthetic appointment exports',description:BOOKING_GUIDE_EN.description,alternates:bookingAlternates,
+  nav:`<nav><a href="${bookingGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`
+}));
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
-const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath];
+const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath,enBookingPath];
 await writeFile(path.join(root,'dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(p=>`<url><loc>${BASE_URL+p}</loc></url>`).join('')}</urlset>\n`);
 const publicManifest={
   name:'TaskEvidence Lab',
