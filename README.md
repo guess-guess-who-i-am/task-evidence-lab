@@ -1,6 +1,6 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.4.0。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.5.0。新建的轻量记录规则检查器，无第三方背书。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
@@ -30,10 +30,23 @@
 
 ## Go: verify quotations by source ID and check saved TAP reports
 
-Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0` (Go 1.22+). Use the two pure Go checks below without Node.js, a network connection or a JSON envelope.
+Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0` (Go 1.22+). Once installed, these checks work offline without Node.js or a JSON envelope.
 
-* [CheckTAPPass](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0#CheckTAPPass) compares a saved Node-style TAP summary with a claim that the run passed. Pass the log string and a pointer to the recorded exit code (`nil` if unknown). `# fail 1` contradicts the claim even when the exit code is zero. A clean summary by itself is insufficient evidence. Not a full TAP parser: a root `not ok` is treated as negative evidence even with a directive.
-* [CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0#CheckQuotes) checks exact quotations against a map of source IDs to excerpts. It distinguishes missing source IDs from text not found in the indicated excerpt. A literal match still needs human review.
+| If you have… | Call | Result and limits |
+|---|---|---|
+| A CI pass claim with reported counts, exit code and an archived Node-style TAP summary | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#Check) ([example](tappass/check_test.go)) | Compares tests, pass and fail counts. Reporting a skipped test as a pass can produce `code.counts_mismatch` even at exit zero. It never certifies a pass. |
+| Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#CheckCSV) ([example](quotecheck/csv_test.go)) | Reports each quotation’s starting line, source ID and exact-match verdict. A phrase found only in another source is a mismatch. This is not a semantic check. |
+
+Use `id,text` and `source_id,quote` headers in that order, one CSV per table. Quoted newlines are allowed. Duplicate source IDs or malformed CSV stop the import. For CI pass claims, supply one log per call; missing counters aren't zeros. See the examples above or run both from your module:
+
+```sh
+go test -v -run '^Example' github.com/guess-guess-who-i-am/task-evidence-lab/tappass github.com/guess-guess-who-i-am/task-evidence-lab/quotecheck
+```
+
+Go 的 PASS 只表示示例输出符合预期。`tappass` 对照开发者申报和日志中的计数，`quotecheck` 标记引文表中错引和未知来源的起始行。下面两个函数适合已经读入内存的材料。
+
+* [CheckTAPPass](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0#CheckTAPPass) compares a saved Node-style TAP summary with a claim that the run passed. Pass the log string and a pointer to the recorded exit code (`nil` if unknown). `# fail 1` contradicts the claim even when the exit code is zero. A clean summary by itself is insufficient evidence. Not a full TAP parser: a root `not ok` is treated as negative evidence even with a directive.
+* [CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0#CheckQuotes) checks exact quotations against a map of source IDs to excerpts. It distinguishes missing source IDs from text not found in the indicated excerpt. A literal match still needs human review.
 
 Try both [TAP](tap_test.go) and [quotation](quote_test.go) examples from a fresh Go module after the install above:
 

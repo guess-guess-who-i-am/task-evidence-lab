@@ -1,7 +1,9 @@
-// Package evidence provides offline quote verification by source ID, TAP test
-// report checks and synthetic double booking detection for TaskEvidence Lab.
+// Package evidence provides offline checks of pass claims against TAP test
+// reports, verbatim quote verification by source ID and synthetic double
+// booking detection for TaskEvidence Lab.
 //
-// CheckTAPPass and CheckQuotes run in pure Go without Node.js.
+// [CheckTAPPass] and [CheckQuotes] run in pure Go without Node.js.
+// [VerifyQuotes] calls [Evaluate] for a full report.
 //
 // Evaluate runs the embedded core.mjs locally using Node.js 22+ on PATH. It
 // passes supplied JSON via stdin and never executes commands from the record.
