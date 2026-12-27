@@ -1,8 +1,17 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.2.0；站点修订 1.2.0-site.1。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.3.0。新建的轻量记录规则检查器，无第三方背书。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
+
+## Go: verify quotations by source ID and check saved TAP reports
+
+Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.3.0` in a Go module (Go 1.22+, Node.js 22+ on PATH). [Runnable examples](evidence_test.go) · [Go API](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab). The embedded checker runs locally via Node, without a network call. No JS project setup required.
+
+- `evidence.VerifyQuotes(ctx, excerpts, quotes)` returns a numbered report per quote. A literal match needs human review; a missing ID or a quote found only in a different passage fails. No fuzzy or semantic matching.
+- `evidence.Evaluate(ctx, data)` checks JSON. A saved TAP summary with one failed test and a zero exit code can contradict a claimed pass. Only accept `err == nil && report.Status == "pass"`. No test reruns or authentication of logs.
+
+在 Go 服务里可本地批量比对引文与原文，做引文校对和 CI 测试日志与报告核对。引文逐条返回行号，保留原始空格和标点；测试只检查给定材料是否自洽。克隆后运行 `go test -v .` 可看到两种示例的验证结果。
 
 ## GitHub Action: check test reports and quoted sources before merging
 
