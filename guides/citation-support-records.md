@@ -1,4 +1,6 @@
-# 科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签
+# 按来源 ID 查错引：网页手填或用 Go 比对两份 CSV
+
+在网页填来源 ID，粘贴原文和引文，逐字核对。已有来源表和引文表？用 Go 直接读取两份 CSV，按行定位来源不存在或引文与所引原文不符的记录。逐字匹配不代表原文支持论点。
 
 Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.
 

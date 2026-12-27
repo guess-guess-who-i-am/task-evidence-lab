@@ -69,16 +69,20 @@ for(const guide of GUIDES){
   if(guide===ciGuide) body=`<p><a href="${CI_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(CI_GUIDE_EN.title)}</a></p>`+body;
   if(guide===bookingGuide) body=`<p><a href="${BOOKING_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(BOOKING_GUIDE_EN.title)}</a></p>`+body;
   if(localized) body=`<p><a href="${QUOTE_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(QUOTE_GUIDE_EN.title)}</a></p>`+body;
-  let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
+  const articleTitle=guide.articleTitle??guide.title;
+  const task=localized?csvCheck:guide===ciGuide?tapCheck:null;
+  let actions='';
+  let markdown=`# ${articleTitle}\n\n${task?guide.description+'\n\n':''}${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
   for (const {anchor,target,label} of [guide.batchAction,guide.action,guide.exportAction].filter(Boolean)) {
-    body+=`<p id="${esc(anchor)}">${link('../index.html#'+target,label)}</p>`;
+    actions+=`<p id="${esc(anchor)}">${link('../index.html#'+target,label)}</p>`;
     markdown+=`\n[${label}](${BASE_URL}#${target})\n`;
   }
-  if(localized || guide===ciGuide){
-    const example=packageExample(localized?csvCheck:tapCheck,'zh');
+  if(task){
+    const example=packageExample(task,'zh');
+    body=`<p>${esc(guide.description)}</p><p>${link('#'+task.pkg,localized?'Go 示例：比对两份 CSV':'Go 示例：核对 TAP 计数')}</p>`+actions+body;
     body+=example.html;
     markdown+=example.markdown;
-  }
+  }else body+=actions;
   for(const [heading,paragraphs] of guide.sections){body+=`<h2>${esc(heading)}</h2>`+paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');markdown+=`\n## ${heading}\n\n${paragraphs.join('\n\n')}\n`;}
   const pair = guide.examples.map(id=>examples.find(e=>e.id===id).input);
   const result = evaluate(pair);
@@ -93,7 +97,9 @@ for(const guide of GUIDES){
   }
   body+=`<h2>字段、源码与其他用途</h2><p>${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'guides/'+guide.slug+'.md','本页 Markdown')} · ${link(REPOSITORY+'/blob/main/README.md','仓库 README')}</p>${navigation}`;
   markdown+=`\n## 字段、源码与其他用途\n\n[运行工具](${BASE_URL}) · [完整字段说明](${BASE_URL}schema.md) · [公开仓库](${REPOSITORY}) · [README](${BASE_URL}README.md) · [网站地图](${BASE_URL}sitemap.xml)\n\n${GUIDES.map(g=>`[${g.title}](${BASE_URL}guides/${g.slug}.html)`).join(' · ')}\n`;
-  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body,localized?{alternates:quoteAlternates}:guide===ciGuide?{alternates:ciAlternates}:guide===bookingGuide?{alternates:bookingAlternates}:undefined));
+  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(articleTitle,'guides/'+guide.slug+'.html',body,{
+    description:guide.description,alternates:localized?quoteAlternates:guide===ciGuide?ciAlternates:guide===bookingGuide?bookingAlternates:''
+  }));
   await writeFile(path.join(root,'dist/guides',guide.slug+'.md'),markdown);
 }
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
@@ -106,7 +112,7 @@ go test -run '^Example${name}$' -v .</code></pre>
 <p>${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@'+goTag+'#'+name,'Go reference: '+name)} · ${link(REPOSITORY+'/tree/'+goTag,'Source at '+goTag)}</p>`;
 const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
 const englishBody=`<p>${esc(intro)}</p>
-<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#quotecheck">Compare two CSV files</a> · <a href="#go">Check quotations in Go</a></p>
+<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#quotecheck">Compare two CSV files in Go</a> · <a href="#go">Check quotations in a Go map</a></p>
 <p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
@@ -144,8 +150,8 @@ await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePat
 }));
 await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
-const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary to the reported counts, exit code and claimed result. It runs in your browser without uploading the log.</p>
-<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare reported counts</a> · <a href="#go">Check a TAP summary in Go</a></p>
+const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. Neither check reruns the tests.</p>
+<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare TAP counts in Go</a> · <a href="#go">Check a pass claim in Go</a></p>
 <p>${link(mcpSetup,'Local MCP setup and check_test_report example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass a <code>record</code> with the saved TAP or Node.js summary and the reported outcome, counts and exit code. The tool flags conflicts without running the command or authenticating the log.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1

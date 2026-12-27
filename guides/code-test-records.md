@@ -1,4 +1,6 @@
-# Agent 代码修复测试证据核验：日志摘要与成功声明核对
+# 核对 CI 报告与 TAP 测试计数：网页手填或用 Go 比对
+
+在网页粘贴日志，手填通过数、失败数和退出码，检查“全部通过”的声明。用 Go 可直接对照归档的 Node 风格 TAP 摘要，核对报告中的总数、通过数和失败数。跳过不算通过。
 
 Code test evidence: TAP and Node test summary consistency
 

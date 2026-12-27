@@ -6,8 +6,8 @@ export const BOOKING_GUIDE_EN = {
 };
 export const CI_GUIDE_EN = {
   slug: 'code-test-records-en',
-  title: 'Check a saved CI test log against an all-tests-passed claim',
-  description: 'Paste one saved TAP or Node.js test summary, reported counts and exit code into a local browser tool. Find contradictions without rerunning the tests.',
+  title: 'Check CI test counts against TAP in a browser or Go',
+  description: 'Paste a saved log and enter the reported counts in the browser, or use Go to check totals, passes and failures against an archived Node-style TAP summary.',
 };
 export const BASE_URL = 'https://guess-guess-who-i-am.github.io/task-evidence-lab/';
 export const REPOSITORY = 'https://github.com/guess-guess-who-i-am/task-evidence-lab';
@@ -16,6 +16,8 @@ export const SITE_SCOPE = '公开页面提供可复算的记录检查入口；�
 export const GUIDES = [
   {
     slug: 'code-test-records', title: 'Agent 代码修复测试证据核验：日志摘要与成功声明核对',
+    articleTitle: '核对 CI 报告与 TAP 测试计数：网页手填或用 Go 比对',
+    description: '在网页粘贴日志，手填通过数、失败数和退出码，检查“全部通过”的声明。用 Go 可直接对照归档的 Node 风格 TAP 摘要，核对报告中的总数、通过数和失败数。跳过不算通过。',
     english: 'Code test evidence: TAP and Node test summary consistency',
     action: {anchor: 'code-log-contradiction', target: 'single-ci-log', label: '直接核对一份 CI 日志'},
     intro: '复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。',
@@ -50,6 +52,8 @@ export const GUIDES = [
   },
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
+    articleTitle: '按来源 ID 查错引：网页手填或用 Go 比对两份 CSV',
+    description: '在网页填来源 ID，粘贴原文和引文，逐字核对。已有来源表和引文表？用 Go 直接读取两份 CSV，按行定位来源不存在或引文与所引原文不符的记录。逐字匹配不代表原文支持论点。',
     batchAction: {anchor: 'quote-batch-check', target: 'batch-quote', label: '按来源 ID 批量核对引文'},
     action: {anchor: 'exact-quote-check', target: 'single-quote', label: '直接核对一段引文'},
     english: 'Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.',
@@ -74,9 +78,9 @@ export const GUIDES = [
 
 export const QUOTE_GUIDE_EN = {
   slug: 'citation-support-records-en',
-  title: 'Batch check quotations by source ID',
-  description: 'Check whether each quotation appears verbatim in the source excerpt it cites. Try three examples in a browser form that keeps the text on your device.',
-  intro: 'Use TaskEvidence Lab before human review of reports or research notes. Provide the excerpts and the source ID cited by each quotation. The form flags a missing or unknown ID and a quotation that does not appear in the excerpt it cites.',
+  title: 'Check quotes by source ID: browser form or CSV in Go',
+  description: 'Paste excerpts and quotes into the browser form, or use Go to compare two CSV files and find lines with unknown source IDs or quotes missing from the cited text.',
+  intro: 'Enter source IDs and paste excerpts and quotations in the browser form. For two CSV files, use Go to read the sources and quotations directly. It reports the line of each unknown ID or quotation that does not appear verbatim in the cited source.',
   steps: [
     'Under Source excerpts, enter a unique Source ID and the full Source text for each excerpt. Click Add source for each additional excerpt.',
     'Under Quotations to check, fill Cited source ID and Quotation text for each quotation. Use the ID printed in the report. Paste the text exactly, without adding quotation marks unless they are part of the excerpt. Click Add quotation for each additional row.',
