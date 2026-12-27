@@ -33,10 +33,12 @@ export const GUIDES = [
   },
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
+    batchAction: {anchor: 'quote-batch-check', target: 'batch-quote', label: '按来源 ID 批量核对引文'},
     action: {anchor: 'exact-quote-check', target: 'single-quote', label: '直接核对一段引文'},
-    english: 'Paste a source passage and its quoted text in the browser to check exact quote attribution without writing JSON. If the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.',
+    english: 'Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.',
     intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
     sections: [
+      ['按来源 ID 批量核对', ['在页面表单中按 ID 提供原文；每条引文填引用所标注的来源 ID 并粘贴引文。一次提交后按引文行号标出缺少 ID、ID 不存在、引文不在所指原文或逐字匹配。来源 ID 重复时须先修正。', '文本留在浏览器。不需要 JSON；逐字匹配不代表论点得到支持。表单不会生成论点、人工支持标签或审核者。']],
       ['核对一段引文', ['点开本页的表单，粘贴这条引文实际指向的原文和待核对的引文。文本在浏览器本地处理，无需手写 JSON。结果区分逐字匹配、不匹配和缺少原文或引文。', '逐字匹配只表示给定原文包含这段引文；不会生成支持标签或审核者。仅用这两个字段时，逐字匹配的完整记录仍为 needs_evidence。已有人工审核信息时，可以继续用下方说明中的 JSON 记录。']],
       ['需要什么输入', ['使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。', 'supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户给定证据，reviewer 是用户给定记录；工具不联网核实原文或审核者身份。']],
       ['怎样判断', ['evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。 同一引文即使出现在另一份原文，也不能替代所引用的来源。点开下方样例：E1 写 20，E2 写 100；把“100 tasks”引为 E1 会得到 citation.quote_mismatch。只把 evidenceId 改为 E2，再点检查记录，样例通过记录规则；预置的人工标签不随之得到验证。', '缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。']],

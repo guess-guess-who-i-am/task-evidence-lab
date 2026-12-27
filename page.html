@@ -10,11 +10,16 @@
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-:is(#single-ci-log,#single-quote,#single-booking,#booking-export):not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form,#booking-export-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+:is(#single-ci-log,#single-quote,#batch-quote,#single-booking,#booking-export):not(:target){display:none}:is(#single-ci-log,#single-quote,#batch-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form,#booking-export-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
 #booking-form fieldset{min-width:0;border:1px solid #a9bdb4;border-radius:6px;margin:0;padding:12px}
 #booking-form label:not(.confirmation){display:block;margin-bottom:8px}
 #booking-form :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
 #booking-form textarea{min-height:0;display:block}
+#quote-batch-form fieldset{min-width:0;border:1px solid #a9bdb4;border-radius:6px;margin:0 0 8px;padding:12px}
+#quote-batch-form :is(label,input,textarea){display:block}
+#quote-batch-form input{box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
+#quote-batch-form textarea{min-height:5rem}
+#quote-batch-result{overflow-wrap:anywhere}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head><body>
@@ -50,6 +55,22 @@
 <button id="quote-run" type="submit" class="primary" disabled>核对引文</button>
 <p id="quote-result" role="status" tabindex="-1"></p>
 </form>
+</section><section id="batch-quote" aria-labelledby="quote-batch-title">
+<h2 id="quote-batch-title">按来源 ID 批量核对引文</h2>
+<p>每段原文填一次。每条引文填它实际标注的来源 ID。大小写和空白均参与逐字比较；只在所指原文里查找。输入在浏览器本地处理。</p>
+<form id="quote-batch-form" autocomplete="off">
+<div class="workspace">
+<div><h3>原文片段</h3><div id="quote-batch-sources">
+<fieldset><legend>原文 1</legend><label>原文 ID <input spellcheck="false"></label><label>原文文本<textarea rows="2" spellcheck="false"></textarea></label></fieldset>
+</div><button id="quote-batch-add-source" type="button" disabled>添加原文</button></div>
+<div><h3>待核引文</h3><div id="quote-batch-claims">
+<fieldset><legend>引文 1</legend><label>所指来源 ID <input spellcheck="false"></label><label>引文文本<textarea rows="2" spellcheck="false"></textarea></label></fieldset>
+</div><button id="quote-batch-add-claim" type="button" disabled>添加引文</button></div>
+</div>
+<nav><button id="quote-batch-run" type="submit" class="primary" disabled>核对全部引文</button></nav>
+<div id="quote-batch-result" role="status" tabindex="-1"></div>
+</form>
+<p>逐字匹配仅说明引文出现在所指片段。论点是否受支持仍须人工判断；完整记录缺失的字段会列在下方报告中。</p>
 </section><section id="single-booking" aria-labelledby="booking-title">
 <h2 id="booking-title">完整快照：核对两条合成预约调用</h2>
 <p>按发生顺序填写调用。编号仅用字母、数字、下划线和连字符，首位为字母或数字，最多 64 位。没有记录的字段留空；只核对一条时，第二条留空。</p>
@@ -115,7 +136,7 @@ if(examples.some(item=>item.id===selectedId))select.value=selectedId;
 function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
 function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','single-booking','booking-export'].includes(selectedId))load();
+$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','batch-quote','single-booking','booking-export'].includes(selectedId))load();
 $('ci-form').onsubmit = event => {
   event.preventDefault();
   const record = {source:'execution_record'};
@@ -161,6 +182,58 @@ $('quote-form').onsubmit = event => {
   quoteResult.focus();
 };
 $('quote-run').disabled = false;
+const quoteBatchResult = $('quote-batch-result');
+$('quote-batch-form').oninput = () => { quoteBatchResult.textContent = ''; };
+for (const [buttonId,groupId,label] of [['quote-batch-add-source','quote-batch-sources','原文'],['quote-batch-add-claim','quote-batch-claims','引文']]) {
+  const button = $(buttonId), group = $(groupId);
+  button.onclick = () => {
+    const row = group.firstElementChild.cloneNode(true);
+    row.querySelector('legend').textContent = `${label} ${group.children.length + 1}`;
+    for (const field of row.querySelectorAll('input,textarea')) field.value = '';
+    group.append(row);
+    button.disabled = group.children.length === 100;
+    quoteBatchResult.textContent = '';
+    row.querySelector('input').focus();
+  };
+  button.disabled = false;
+}
+$('quote-batch-form').onsubmit = event => {
+  event.preventDefault();
+  const rows = group => Array.from($(group).children, (row,i) => {
+    const [id,text] = Array.from(row.querySelectorAll('input,textarea'), field => field.value);
+    return {number:i + 1,id,text};
+  }).filter(({id,text}) => id !== '' || text !== '');
+  const evidence = rows('quote-batch-sources').map(({id,text}) => ({...(id.trim() && {id}),...(text.trim() && {text})}));
+  const quotes = rows('quote-batch-claims');
+  const claims = quotes.map(({number,id,text}) => ({id:`quote-${number}`,...(id.trim() && {evidenceId:id}),...(text.trim() && {quote:text})}));
+  const input = {schemaVersion:1,kind:'citation',synthetic:false,record:{evidence,claims}};
+  $('input').value = JSON.stringify(input,null,2);
+  const result = run();
+  const codes = result.checks.map(({code}) => code);
+  let note = '';
+  if (codes.includes('citation.duplicate_evidence')) note = '来源 ID 重复。请修正后再核对。';
+  else if (codes.includes('citation.evidence_empty') || codes.some(code => code.startsWith('record.evidence'))) note = '请为每段原文提供 ID 和文本，再核对引文。';
+  else if (codes.includes('citation.claims_empty')) note = '请至少提供一条待核引文。';
+  quoteBatchResult.textContent = `完整记录：${result.status}。${note}`;
+  if (!note) {
+    const list = document.createElement('ol');
+    claims.forEach((claim,i) => {
+      const checked = evaluate({...input,record:{evidence,claims:[claim]}});
+      const has = code => checked.checks.some(check => check.code === code);
+      const message = has('record.claims[0].evidenceId.missing') ? '缺少来源 ID' :
+        has('citation.unknown_evidence') ? '来源 ID 不存在' :
+        has('record.claims[0].quote.missing') ? '缺少引文文本' :
+        has('citation.quote_mismatch') ? '引文不在所指原文中' : '逐字匹配（待人工判断）';
+      const row = document.createElement('li');
+      row.value = quotes[i].number;
+      row.textContent = `${claim.evidenceId ? `来源 ${claim.evidenceId}：` : ''}${message}`;
+      list.append(row);
+    });
+    quoteBatchResult.append(list);
+  }
+  quoteBatchResult.focus();
+};
+$('quote-batch-run').disabled = false;
 const bookingResult = $('booking-result');
 $('booking-form').oninput = () => { bookingResult.textContent = ''; };
 $('booking-form').onsubmit = event => {

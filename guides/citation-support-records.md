@@ -1,12 +1,20 @@
 # 科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签
 
-Paste a source passage and its quoted text in the browser to check exact quote attribution without writing JSON. If the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.
+Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.
 
 核心版本 1.2.0，站点修订 1.2.0-site.1。
 
 整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。
 
+[按来源 ID 批量核对引文](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch-quote)
+
 [直接核对一段引文](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-quote)
+
+## 按来源 ID 批量核对
+
+在页面表单中按 ID 提供原文；每条引文填引用所标注的来源 ID 并粘贴引文。一次提交后按引文行号标出缺少 ID、ID 不存在、引文不在所指原文或逐字匹配。来源 ID 重复时须先修正。
+
+文本留在浏览器。不需要 JSON；逐字匹配不代表论点得到支持。表单不会生成论点、人工支持标签或审核者。
 
 ## 核对一段引文
 
