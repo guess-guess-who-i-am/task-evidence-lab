@@ -47,6 +47,7 @@ TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` wit
 
 ## 三类用途
 
+- [Check a saved CI test log](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records-en.html): paste a TAP or Node.js test summary and the reported result into a local browser form.
 - [Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：无需历史基线或重跑测试。将一份 CI 日志中的 TAP 或 Node.js 测试摘要、申报计数、退出码和通过声明整理为 JSON。即使退出码为 0，摘要中的 `# fail 1` 也与“全部通过”矛盾，TaskEvidence Lab 会报告 `fail`（`code.outcome_conflict`）。仅凭任意失败行无法作此判断；工具不认证日志。
 
 - [医疗 Agent 合成预约流程核验：号源、重复占号与失败误报](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking.html)（[Markdown](guides/synthetic-medical-booking.md)）：TaskEvidence Lab 1.2.0 在本地检查合成预约记录：初始快照包含该号，按顺序记录的两次工具调用都成功占用同一个 slotId，就报告 medical.double_booking。失败调用不占号，同号 ID 缺调用结果时证据不足。核对不需要开始或结束时间，也不检测一般时间段重叠；不连接医院系统。 [同号两次确认的五份可复跑对照](guides/synthetic-booking-slot-id/README.md)。

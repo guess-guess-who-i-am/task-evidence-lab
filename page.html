@@ -20,30 +20,33 @@
 #quote-batch-form input{box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
 #quote-batch-form textarea{min-height:5rem}
 #quote-batch-result{overflow-wrap:anywhere}
-html[lang="en"] body > :not(main),html[lang="en"] main > :not(#batch-quote){display:none}
+html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en) main > :not(#batch-quote),html.ci-en main > :not(#single-ci-log){display:none}
+#ci-checks{min-height:0;max-height:22rem;overflow:auto}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head><body>
 <header><span class="badge">开源 Agent 任务证据核验工具 · v{{VERSION}}</span><h1>TaskEvidence Lab</h1><p><strong>单一用途：</strong>核验给定的 Agent 任务证据记录，并输出逐项报告。输入 JSON，工具判断记录是 <code>pass</code>、<code>needs_evidence</code>、<code>fail</code> 还是 <code>rejected</code>；代码测试日志、合成医疗流程和文献引用只是三种输入类型。</p><p>版本 {{VERSION}} · 浏览器本地处理 · Node.js 22+ CLI · MIT 代码许可证 · 不上传输入</p><small>源码、安装、输入输出和限制见<a href="./readme.html">使用说明</a>与<a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">公开仓库 README</a>。</small></header>
 <nav aria-label="公开文档"><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab">公开源码仓库</a><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">仓库 README</a><a href="./readme.html">README / 使用说明</a><a href="./README.md">README Markdown</a><a href="./guides/code-test-records.html">代码测试日志核对</a><a href="./guides/synthetic-medical-booking.html">合成医疗预约核对</a><a href="./guides/citation-support-records.html">文献引用记录核对</a><a href="./sitemap.xml">网站地图</a></nav>
 <main><section id="single-ci-log" aria-labelledby="ci-title">
-<h2 id="ci-title">核对单份 CI 测试日志</h2>
-<p>粘贴保存的 TAP 或 Node.js 测试日志，按原记录填写申报计数、退出码和结果声明。没有的字段留空，不必准备第二份日志或重跑测试。直接核对后，可在下方查看和下载同一份报告。</p>
+<p id="ci-brand" hidden>TaskEvidence Lab · <a href="guides/code-test-records-en.html">Instructions and limits</a></p>
+<h2 id="ci-title" data-en="Check one saved CI test log">核对单份 CI 测试日志</h2>
+<p data-en="Paste a saved TAP or Node.js test summary and fill in the reported fields. Leave missing fields blank. No second log or rerun is required.">粘贴保存的 TAP 或 Node.js 测试日志，按原记录填写申报计数、退出码和结果声明。没有的字段留空，不必准备第二份日志或重跑测试。直接核对后，可在下方查看和下载同一份报告。</p>
 <form id="ci-form" autocomplete="off">
-<label for="ci-log">保存的日志或摘要</label><textarea id="ci-log" spellcheck="false"></textarea>
+<label for="ci-log" data-en="Saved log or summary">保存的日志或摘要</label><textarea id="ci-log" spellcheck="false"></textarea>
 <div class="workspace">
-<label>申报通过数<input id="ci-passed" type="number" min="0" max="9007199254740991" step="1"></label>
-<label>申报失败数<input id="ci-failed" type="number" min="0" max="9007199254740991" step="1"></label>
-<label>退出码<input id="ci-exitCode" type="number" min="-9007199254740991" max="9007199254740991" step="1"></label>
-<label>结果声明 <select id="ci-claimedOutcome"><option value="">未提供</option><option value="passed">通过</option><option value="failed">失败</option><option value="unknown">声明结果未知</option></select></label>
-<label>任务说明<input id="ci-task"></label>
-<label>原命令<input id="ci-command"></label>
-<label>记录中的运行环境<input id="ci-environment"></label>
-<label>日志格式 <select id="ci-logFormat"><option value="">自动识别</option><option value="tap">TAP</option><option value="node-test">Node.js spec</option></select></label>
+<label><span data-en="Reported passes">申报通过数</span><input id="ci-passed" type="number" min="0" max="9007199254740991" step="1"></label>
+<label><span data-en="Reported failures">申报失败数</span><input id="ci-failed" type="number" min="0" max="9007199254740991" step="1"></label>
+<label><span data-en="Exit code">退出码</span><input id="ci-exitCode" type="number" min="-9007199254740991" max="9007199254740991" step="1"></label>
+<label><span data-en="Claimed result ">结果声明 </span><select id="ci-claimedOutcome"><option value="" data-en="Not supplied">未提供</option><option value="passed" data-en="Passed">通过</option><option value="failed" data-en="Failed">失败</option><option value="unknown" data-en="Unknown">声明结果未知</option></select></label>
+<label><span data-en="Task">任务说明</span><input id="ci-task"></label>
+<label><span data-en="Original command">原命令</span><input id="ci-command"></label>
+<label><span data-en="Recorded environment">记录中的运行环境</span><input id="ci-environment"></label>
+<label><span data-en="Log format ">日志格式 </span><select id="ci-logFormat"><option value="" data-en="Auto-detect">自动识别</option><option value="tap">TAP</option><option value="node-test">Node.js spec</option></select></label>
 </div>
-<label><input id="ci-synthetic" type="checkbox"> 这是合成记录</label>
-<nav><button id="ci-run" type="submit" class="primary" disabled>核对这份日志</button><button id="ci-example" type="button">试跑合成矛盾样例</button></nav>
+<label><input id="ci-synthetic" type="checkbox"> <span data-en="This is a synthetic record">这是合成记录</span></label>
+<nav><button id="ci-run" type="submit" class="primary" disabled data-en="Check this log">核对这份日志</button><button id="ci-example" type="button" data-en="Run synthetic contradiction example">试跑合成矛盾样例</button></nav>
 </form>
+<div id="ci-report" hidden><p id="ci-summary" role="status" tabindex="-1"></p><details><summary>Rule codes</summary><pre id="ci-checks"></pre></details><button id="ci-download" type="button">Download JSON report</button></div>
 </section><section id="single-quote" aria-labelledby="quote-title">
 <h2 id="quote-title">核对一段引文</h2>
 <p>只粘贴这条引文实际指向的原文和引文。按浏览器收到的文本逐字核对，区分大小写和空白。浏览器本地处理，不上传输入。</p>
@@ -139,6 +142,24 @@ function run(){try{report=evaluate(JSON.parse($('input').value));$('output').tex
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
 function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','batch-quote','single-booking','booking-export'].includes(selectedId))load();
+const ciEnglish = selectedId === 'single-ci-log' && new URLSearchParams(location.search).get('lang') === 'en';
+if (ciEnglish) {
+  for (const node of $('single-ci-log').querySelectorAll('[data-en]')) node.textContent = node.dataset.en;
+  $('ci-brand').hidden = false;
+  document.documentElement.classList.add('ci-en');
+  document.documentElement.lang = 'en';
+  document.title = `${$('ci-title').textContent} | TaskEvidence Lab`;
+  $('ci-form').oninput = () => { $('ci-report').hidden = true; };
+  $('ci-download').onclick = () => save('task-evidence-report.json',report);
+}
+function showCiResult(result) {
+  if (!ciEnglish) { $('output').focus(); return; }
+  const status = {pass:'Passed',fail:'Check failed',needs_evidence:'Needs evidence',rejected:'Input rejected'}[result.status];
+  $('ci-summary').textContent = `${status} (${result.status}). The check did not run the tests or authenticate the log.`;
+  $('ci-checks').textContent = (result.checks??[]).map(check => `${check.status}: ${check.code}`).join('\n');
+  $('ci-report').hidden = false;
+  $('ci-summary').focus();
+}
 $('ci-form').onsubmit = event => {
   event.preventDefault();
   const record = {source:'execution_record'};
@@ -152,14 +173,13 @@ $('ci-form').onsubmit = event => {
     if (input.value !== '') (record.tests ??= {})[key] = input.valueAsNumber;
   }
   $('input').value = JSON.stringify({schemaVersion:1,kind:'code',synthetic:$('ci-synthetic').checked,record},null,2);
-  run();
-  $('output').focus();
+  showCiResult(run());
 };
 $('ci-run').disabled = false;
 $('ci-example').onclick = () => {
   select.value = 'code-log-contradiction';
   load();
-  $('output').focus();
+  showCiResult(report);
 };
 const quoteResult = $('quote-result');
 $('quote-form').oninput = () => { quoteResult.textContent = ''; };
