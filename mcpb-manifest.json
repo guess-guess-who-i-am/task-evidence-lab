@@ -1,0 +1,36 @@
+{
+  "manifest_version": "0.3",
+  "name": "task-evidence-lab",
+  "display_name": "TaskEvidence Lab",
+  "version": "1.0.0",
+  "author": {
+    "name": "TaskEvidence Lab"
+  },
+  "description": "Check quotes by source ID, saved TAP reports and synthetic booking conflicts locally.",
+  "license": "MIT",
+  "homepage": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/mcp.mjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "verify_quotes",
+      "description": "Check exact quotation text against its supplied source ID."
+    },
+    {
+      "name": "check_test_report",
+      "description": "Check a saved TAP or Node.js test report against declared counts, outcome and exit code."
+    },
+    {
+      "name": "check_evidence",
+      "description": "Check one evidence record or a batch, including synthetic booking conflicts."
+    }
+  ]
+}

@@ -12,7 +12,8 @@
     "schema.md",
     "examples.json",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "mcp.mjs"
   ],
   "engines": {
     "node": ">=22"

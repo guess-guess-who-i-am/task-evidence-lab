@@ -4,6 +4,30 @@
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
+## Local MCP server: check quotes against sources and verify saved test reports
+
+[Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.0/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
+
+```json
+{"mcpServers":{"task-evidence-lab":{"command":"node","args":["/absolute/path/to/task-evidence-lab/mcp.mjs"]}}}
+```
+
+**Batch quotation checker.** Call `verify_quotes` with the following arguments. For 1–100 unique source IDs and 1–100 quotes, the first row below matches, the second is attributed to the wrong excerpt and the third refers to an unknown source. A match here means literal occurrence only. For review labels use `check_evidence` instead.
+
+```json
+{"sources":[{"id":"A","text":"Five tasks."},{"id":"B","text":"Two tasks."}],"quotes":[{"sourceId":"A","quote":"Five"},{"sourceId":"B","quote":"Five"},{"sourceId":"Z","quote":"Five"}]}
+```
+
+**CI false pass check.** Call `check_test_report` with a saved TAP or Node.js summary, counts, exit code and claim. This input returns `fail` with `code.outcome_conflict` despite exit code 0:
+
+```json
+{"record":{"source":"execution_record","task":"Build","command":"node --test","environment":"Node 22","claimedOutcome":"passed","exitCode":0,"tests":{"passed":1,"failed":0},"log":"# tests 1\n# pass 0\n# fail 1"},"synthetic":true}
+```
+
+`check_evidence` takes `input` containing one [schema v1](schema.md) record or a batch of 1–100. Use only synthetic data for appointment records. Run `node --test mcp-test.mjs` to check the stdio interface. The server uses the same local core as the browser. It does not fetch papers, infer semantic support, execute recorded commands or verify log origin. A connected chat client may still send your inputs to its provider.
+
+本地 MCP 工具：批量比对引文和所指原文，按行区分错引与未知编号；核对存档 CI 日志、报告计数与通过声明。逐字匹配不能代替人工判断。合成预约只核同一号源重复成功，不接入真实系统。
+
 ## Go: verify quotations by source ID and check saved TAP reports
 
 Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.3.0` in a Go module (Go 1.22+, Node.js 22+ on PATH). [Runnable examples](evidence_test.go) · [Go API](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab). The embedded checker runs locally via Node, without a network call. No JS project setup required.

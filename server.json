@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.guess-guess-who-i-am/task-evidence-lab",
+  "title": "TaskEvidence Lab",
+  "description": "Check quotes by source ID, saved TAP reports and synthetic booking conflicts locally.",
+  "version": "1.0.0",
+  "websiteUrl": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
+  "repository": {
+    "url": "https://github.com/guess-guess-who-i-am/task-evidence-lab",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.0/task-evidence-lab.mcpb",
+      "fileSha256": "126ac8656064d0515fb003c02c431d390cc66cb9102cd42808f75b1dffcf106c",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
