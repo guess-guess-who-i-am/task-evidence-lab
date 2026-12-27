@@ -32,6 +32,35 @@ const zhQuotePath=`guides/${quoteGuide.slug}.html`;
 const quoteAlternates=[['en',enQuotePath],['zh-CN',zhQuotePath]].map(([lang,relative])=>
   `<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
 const bookingGuide=GUIDES.find(g=>g.slug==='synthetic-medical-booking');
+const csvCheck={
+  pkg:'quotecheck', example:'ExampleCheckCSV', file:'csv_test.go',
+  zh:['用 Go 比对两份 CSV，定位错引行',
+    '把来源表（表头 id,text）和引文表（表头 source_id,quote）按顺序作为两个 io.Reader 传给 quotecheck.CheckCSV(sources, quotes)。Line 是引文记录的起始物理行号，表头算第 1 行，带引号的字段可以跨行。来源 ID 重复或 CSV 格式错误会中止导入。',
+    '原文 a 是“Five tasks.”，b 是“Two tasks.”。引文表的第 2 行 a,Five 逐字匹配，仍需人工判断语义（needs_evidence）；第 3 行 b,Five 标错来源（citation.quote_mismatch）；第 4 行 x,Five 的来源不存在（citation.unknown_evidence）。'],
+  en:['Find misquoted lines across two CSV files in Go',
+    'Pass two io.Reader values to quotecheck.CheckCSV(sources, quotes): a source CSV headed id,text and a quotation CSV headed source_id,quote. Line is the starting physical line in the quotation file, counting the header as line 1. Quoted fields can span lines. Duplicate source IDs or malformed CSV stop the import.',
+    'Source a says “Five tasks.” and b says “Two tasks.” Line 2 (a,Five) matches literally but needs human review (needs_evidence). Line 3 (b,Five) cites the wrong source (citation.quote_mismatch). Line 4 (x,Five) cites an unknown ID (citation.unknown_evidence).']
+};
+const tapCheck={
+  pkg:'tappass', example:'ExampleCheck', file:'check_test.go',
+  zh:['用 Go 核对 CI 报告与归档 TAP 的测试总数、通过数和失败数',
+    '退出码为 0，报告写着 3 项全过，归档日志却是 # tests 3、# pass 2、# fail 0、# skipped 1。跳过不算通过。调用 tappass.Check(log, &exit, tappass.Counts{Tests: 3, Pass: 3, Fail: 0}) 得到 fail code.counts_mismatch。',
+    '每次只查一份 Node 风格 TAP 的根级摘要，退出码未知传 nil。负数申报会被拒绝。非零退出码、日志明确失败等冲突优先；摘要截断时仍比对已有数字，缺项不按零算。无冲突也只返回 needs_evidence，不能证明测试已通过。'],
+  en:['Compare reported CI totals, passes and failures with archived TAP in Go',
+    'The job exited with 0 and reported three passes. The archive says # tests 3, # pass 2, # fail 0 and # skipped 1. A skip is not a pass. Calling tappass.Check(log, &exit, tappass.Counts{Tests: 3, Pass: 3, Fail: 0}) returns fail code.counts_mismatch.',
+    'Supply one Node-style TAP log and use nil for an unknown exit code. Negative claims are rejected. A nonzero exit or explicit log failure takes priority. Even in a truncated summary, available root counts are compared; missing counts are not zeros. Agreement still returns needs_evidence and cannot prove the tests passed.']
+};
+function packageExample(task,lang){
+  const [heading,input,result]=task[lang];
+  const url=`${REPOSITORY}/blob/v1.5.0/${task.pkg}/${task.file}`;
+  const label=`${task.pkg} · ${task.example} (v1.5.0)`;
+  const setup=lang==='zh'?'在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。':'Run in an empty directory with Go 1.22+; no Node.js required. PASS means the example produced the expected output.';
+  const commands=`git clone --depth 1 --branch v1.5.0 ${REPOSITORY}.git\ngo -C task-evidence-lab test -count=1 -v -run '^${task.example}$' ./${task.pkg}`;
+  return {
+    html:`<h2 id="${task.pkg}">${esc(heading)}</h2><p>${esc(input)}</p><p>${esc(result)}</p><p>${link(url,label)} · ${esc(setup)}</p><pre><code>${esc(commands)}</code></pre>`,
+    markdown:`\n## ${heading}\n\n${input}\n\n${result}\n\n[${label}](${url}) · ${setup}\n\n\`\`\`sh\n${commands}\n\`\`\`\n`
+  };
+}
 const enBookingPath=`guides/${BOOKING_GUIDE_EN.slug}.html`;
 const bookingAlternates=[['en',enBookingPath],['zh-CN',`guides/${bookingGuide.slug}.html`]].map(([lang,relative])=>`<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
 for(const guide of GUIDES){
@@ -44,6 +73,11 @@ for(const guide of GUIDES){
   for (const {anchor,target,label} of [guide.batchAction,guide.action,guide.exportAction].filter(Boolean)) {
     body+=`<p id="${esc(anchor)}">${link('../index.html#'+target,label)}</p>`;
     markdown+=`\n[${label}](${BASE_URL}#${target})\n`;
+  }
+  if(localized || guide===ciGuide){
+    const example=packageExample(localized?csvCheck:tapCheck,'zh');
+    body+=example.html;
+    markdown+=example.markdown;
   }
   for(const [heading,paragraphs] of guide.sections){body+=`<h2>${esc(heading)}</h2>`+paragraphs.map(p=>`<p>${esc(p)}</p>`).join('');markdown+=`\n## ${heading}\n\n${paragraphs.join('\n\n')}\n`;}
   const pair = guide.examples.map(id=>examples.find(e=>e.id===id).input);
@@ -72,7 +106,7 @@ go test -run '^Example${name}$' -v .</code></pre>
 <p>${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@'+goTag+'#'+name,'Go reference: '+name)} · ${link(REPOSITORY+'/tree/'+goTag,'Source at '+goTag)}</p>`;
 const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
 const englishBody=`<p>${esc(intro)}</p>
-<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#go">Check quotations in Go</a></p>
+<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#quotecheck">Compare two CSV files</a> · <a href="#go">Check quotations in Go</a></p>
 <p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
@@ -86,6 +120,7 @@ const englishBody=`<p>${esc(intro)}</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
 <p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
+${packageExample(csvCheck,'en').html}
 <h2 id="go">Check quotations by source ID in Go</h2>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
 <pre><code>sources := map[string]string{"a": "Five tasks.", "b": "Two tasks."}
@@ -110,7 +145,7 @@ await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePat
 await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary to the reported counts, exit code and claimed result. It runs in your browser without uploading the log.</p>
-<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#go">Check a TAP summary in Go</a></p>
+<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare reported counts</a> · <a href="#go">Check a TAP summary in Go</a></p>
 <p>${link(mcpSetup,'Local MCP setup and check_test_report example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass a <code>record</code> with the saved TAP or Node.js summary and the reported outcome, counts and exit code. The tool flags conflicts without running the command or authenticating the log.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
@@ -118,6 +153,7 @@ const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary
 # fail 1</pre>
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
 <h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
+${packageExample(tapCheck,'en').html}
 <h2 id="go">Check a pass claim against a TAP summary in Go</h2>
 <p>Pass one saved Node-style TAP log and the recorded exit code to <code>evidence.CheckTAPPass</code>. Use <code>nil</code> for an unknown exit code. Here the job claimed success and exited with 0, but the summary lists one failure.</p>
 <pre><code>exitCode := 0

@@ -8,6 +8,19 @@ Code test evidence: TAP and Node test summary consistency
 
 [直接核对一份 CI 日志](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-ci-log)
 
+## 用 Go 核对 CI 报告与归档 TAP 的测试总数、通过数和失败数
+
+退出码为 0，报告写着 3 项全过，归档日志却是 # tests 3、# pass 2、# fail 0、# skipped 1。跳过不算通过。调用 tappass.Check(log, &exit, tappass.Counts{Tests: 3, Pass: 3, Fail: 0}) 得到 fail code.counts_mismatch。
+
+每次只查一份 Node 风格 TAP 的根级摘要，退出码未知传 nil。负数申报会被拒绝。非零退出码、日志明确失败等冲突优先；摘要截断时仍比对已有数字，缺项不按零算。无冲突也只返回 needs_evidence，不能证明测试已通过。
+
+[tappass · ExampleCheck (v1.5.0)](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/tappass/check_test.go) · 在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。
+
+```sh
+git clone --depth 1 --branch v1.5.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+go -C task-evidence-lab test -count=1 -v -run '^ExampleCheck$' ./tappass
+```
+
 ## 核对一份已保存的 CI 日志
 
 从本页打开表单，粘贴一份 TAP 或 Node.js 测试日志或摘要，再填原记录中的通过与失败计数、退出码和结果声明；任务、原命令和运行环境也按原记录填写，缺失留空。可以直接试跑内置的合成矛盾样例。无需第二份日志或重跑测试。

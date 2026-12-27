@@ -10,6 +10,19 @@ Batch-check quotes against the supplied source passages by ID in a ready-to-use 
 
 [直接核对一段引文](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-quote)
 
+## 用 Go 比对两份 CSV，定位错引行
+
+把来源表（表头 id,text）和引文表（表头 source_id,quote）按顺序作为两个 io.Reader 传给 quotecheck.CheckCSV(sources, quotes)。Line 是引文记录的起始物理行号，表头算第 1 行，带引号的字段可以跨行。来源 ID 重复或 CSV 格式错误会中止导入。
+
+原文 a 是“Five tasks.”，b 是“Two tasks.”。引文表的第 2 行 a,Five 逐字匹配，仍需人工判断语义（needs_evidence）；第 3 行 b,Five 标错来源（citation.quote_mismatch）；第 4 行 x,Five 的来源不存在（citation.unknown_evidence）。
+
+[quotecheck · ExampleCheckCSV (v1.5.0)](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/quotecheck/csv_test.go) · 在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。
+
+```sh
+git clone --depth 1 --branch v1.5.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+go -C task-evidence-lab test -count=1 -v -run '^ExampleCheckCSV$' ./quotecheck
+```
+
 ## 按来源 ID 批量核对
 
 在页面表单中按 ID 提供原文；每条引文填引用所标注的来源 ID 并粘贴引文。一次提交后按引文行号标出缺少 ID、ID 不存在、引文不在所指原文或逐字匹配。来源 ID 重复时须先修正。
