@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-#single-ci-log:not(:target){display:none}#single-ci-log:target ~ nav #example{max-width:100%}#ci-form textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+:is(#single-ci-log,#single-quote):not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head><body>
@@ -33,6 +33,18 @@
 </div>
 <label><input id="ci-synthetic" type="checkbox"> 这是合成记录</label>
 <nav><button id="ci-run" type="submit" class="primary" disabled>核对这份日志</button><button id="ci-example" type="button">试跑合成矛盾样例</button></nav>
+</form>
+</section><section id="single-quote" aria-labelledby="quote-title">
+<h2 id="quote-title">核对一段引文</h2>
+<p>只粘贴这条引文实际指向的原文和引文。按浏览器收到的文本逐字核对，区分大小写和空白。浏览器本地处理，不上传输入。</p>
+<p>匹配只表示引文出现在这段原文中。这里不判断论点是否得到支持，不验证来源，也不生成支持标签。</p>
+<form id="quote-form" autocomplete="off">
+<div class="workspace">
+<div><label for="quote-source">引文所指的原文</label><textarea id="quote-source" spellcheck="false"></textarea></div>
+<div><label for="quote-text">待核对的引文</label><textarea id="quote-text" spellcheck="false"></textarea></div>
+</div>
+<button id="quote-run" type="submit" class="primary" disabled>核对引文</button>
+<p id="quote-result" role="status" tabindex="-1"></p>
 </form>
 </section><h2>检查任务记录 · 单条或批量</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" tabindex="-1" aria-live="polite">等待输入。</pre></section></div>
@@ -64,7 +76,7 @@ if(examples.some(item=>item.id===selectedId))select.value=selectedId;
 function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
 function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;load();
+$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(selectedId!=='single-quote')load();
 $('ci-form').onsubmit = event => {
   event.preventDefault();
   const record = {source:'execution_record'};
@@ -87,6 +99,29 @@ $('ci-example').onclick = () => {
   load();
   $('output').focus();
 };
+const quoteResult = $('quote-result');
+$('quote-form').oninput = () => { quoteResult.textContent = ''; };
+$('quote-form').onsubmit = event => {
+  event.preventDefault();
+  const source = $('quote-source').value;
+  const quote = $('quote-text').value;
+  const evidence = [];
+  const claim = {id:'claim-1'};
+  if (source.trim()) {
+    claim.evidenceId = 'selected-source';
+    evidence.push({id:claim.evidenceId,text:source});
+  }
+  if (quote.trim()) claim.quote = quote;
+  $('input').value = JSON.stringify({schemaVersion:1,kind:'citation',synthetic:false,record:{evidence,claims:[claim]}},null,2);
+  const result = run();
+  const has = code => result.checks?.some(check => check.code === code);
+  quoteResult.textContent = result.status === 'rejected' ? '无法核对：请查看下方报告。' :
+    has('citation.evidence_empty') || has('record.claims[0].quote.missing') ? '证据不足：请提供原文和引文。' :
+    has('citation.quote_mismatch') ? '引文与所选原文不匹配。' :
+    '引文逐字匹配。完整记录仍缺人工审核信息，详见下方报告。';
+  quoteResult.focus();
+};
+$('quote-run').disabled = false;
 // Public browser integration hook uses exactly the same entry as the controls.
 globalThis.taskEvidenceLab={evaluate,examples,load,run,version:VERSION};
 </script></body></html>

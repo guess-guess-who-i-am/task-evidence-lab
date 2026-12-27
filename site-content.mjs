@@ -7,7 +7,7 @@ export const GUIDES = [
   {
     slug: 'code-test-records', title: 'Agent 代码修复测试证据核验：日志摘要与成功声明核对',
     english: 'Code test evidence: TAP and Node test summary consistency',
-    action: '直接核对一份 CI 日志',
+    action: {anchor: 'code-log-contradiction', target: 'single-ci-log', label: '直接核对一份 CI 日志'},
     intro: '复核 Agent 提供的代码测试记录时，成功计数与日志可能互相矛盾。TaskEvidence Lab 1.2.0 读取给定 TAP 或 Node test 摘要，将日志、申报计数、退出码和完成声明一起检查。它不运行命令，也不认证日志来源。',
     sections: [
       ['核对一份已保存的 CI 日志', ['从本页打开表单，粘贴一份 TAP 或 Node.js 测试日志或摘要，再填原记录中的通过与失败计数、退出码和结果声明；任务、原命令和运行环境也按原记录填写，缺失留空。可以直接试跑内置的合成矛盾样例。无需第二份日志或重跑测试。', '例如完整摘要记录了失败，退出码为 0 或报告声称通过，规则会标记 fail 并列出原因；只有任意格式的孤立失败行、无其他明确失败依据时，结果是 needs_evidence。若截断摘要仍有可识别的 # fail 1，报告保留摘要不全的提示，也会标记已识别的失败。pass 只表示给定记录符合规则。浏览器本地处理，不上传输入、不运行命令，也不认证日志。']],
@@ -30,9 +30,11 @@ export const GUIDES = [
   },
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
-    english: 'Exact quote attribution: if the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.',
+    action: {anchor: 'exact-quote-check', target: 'single-quote', label: '直接核对一段引文'},
+    english: 'Paste a source passage and its quoted text in the browser to check exact quote attribution without writing JSON. If the phrase occurs in source B but the draft cites source A, the local checker flags the mismatch. It tests a case-sensitive, whitespace-sensitive substring of the named source passage, never a match anywhere in the batch.',
     intro: '整理文献引用材料时，可以先检查证据 ID 是否存在、引文是否确实来自给定片段、人工支持标签与审核者是否齐全。TaskEvidence Lab 1.2.0 对给定记录做结构和精确字符串检查，不替代论文真实性或语义支持判断。',
     sections: [
+      ['核对一段引文', ['点开本页的表单，粘贴这条引文实际指向的原文和待核对的引文。文本在浏览器本地处理，无需手写 JSON。结果区分逐字匹配、不匹配和缺少原文或引文。', '逐字匹配只表示给定原文包含这段引文；不会生成支持标签或审核者。仅用这两个字段时，逐字匹配的完整记录仍为 needs_evidence。已有人工审核信息时，可以继续用下方说明中的 JSON 记录。']],
       ['需要什么输入', ['使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。', 'supportLabel 由人填写 supported、unsupported 或 uncertain。text 是用户给定证据，reviewer 是用户给定记录；工具不联网核实原文或审核者身份。']],
       ['怎样判断', ['evidenceId 必须指向给定 evidence；quote 必须是对应 text 的精确连续子串，区分大小写与空白。不存在的证据 ID、错引片段或 unsupported 标签为 fail。 同一引文即使出现在另一份原文，也不能替代所引用的来源。点开下方样例：E1 写 20，E2 写 100；把“100 tasks”引为 E1 会得到 citation.quote_mismatch。只把 evidenceId 改为 E2，再点检查记录，样例通过记录规则；预置的人工标签不随之得到验证。', '缺标签、缺审核者或 uncertain 标签为 needs_evidence。字段齐全、引文匹配且人工填写 supported 时得到记录规则 pass；未知字段、错误类型等按 schema 拒绝。']],
       ['适用范围与反例', ['适合在人工审稿前发现缺失来源、错粘引文和未审核的记录。它提供逐项检查报告，保留 limits，方便继续人工核对。', '即使 statement 与原文相反，只要精确引文存在并被人标为 supported，仍可能通过结构规则。工具未判断语义蕴含、研究结论、论文真伪或因果关系，不能称为自动事实核查。']]
