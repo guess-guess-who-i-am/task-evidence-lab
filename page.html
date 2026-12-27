@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-:is(#single-ci-log,#single-quote):not(:target),#single-booking:not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+:is(#single-ci-log,#single-quote,#single-booking,#booking-export):not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form,#booking-export-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
 #booking-form fieldset{min-width:0;border:1px solid #a9bdb4;border-radius:6px;margin:0;padding:12px}
 #booking-form label:not(.confirmation){display:block;margin-bottom:8px}
 #booking-form :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
@@ -51,7 +51,7 @@
 <p id="quote-result" role="status" tabindex="-1"></p>
 </form>
 </section><section id="single-booking" aria-labelledby="booking-title">
-<h2 id="booking-title">核对两条合成预约调用</h2>
+<h2 id="booking-title">完整快照：核对两条合成预约调用</h2>
 <p>按发生顺序填写调用。编号仅用字母、数字、下划线和连字符，首位为字母或数字，最多 64 位。没有记录的字段留空；只核对一条时，第二条留空。</p>
 <form id="booking-form" autocomplete="off">
 <label>初始可用号（每行一个）<textarea id="booking-slots" rows="2" spellcheck="false"></textarea></label>
@@ -74,6 +74,17 @@
 <p id="booking-result" role="status" tabindex="-1"></p>
 </form>
 <p>这里只核对号源和调用。病史采集、危险信号、升级和交接没有填入；下方整份流程报告会列出缺项。输入在本地浏览器处理。</p>
+</section><section id="booking-export" aria-labelledby="booking-export-title">
+<h2 id="booking-export-title">仅核对合成导出记录</h2>
+<form id="booking-export-form" autocomplete="off">
+<label for="booking-export-input">两列导出（号源编号、预约状态）</label>
+<textarea id="booking-export-input" rows="5" maxlength="50000" spellcheck="false" aria-describedby="booking-export-hint" placeholder="号源编号,预约状态&#10;slot-demo,成功&#10;slot-demo,成功"></textarea>
+<small id="booking-export-hint">粘贴表格两列或 CSV；每条一行，可带表头。成功、预约成功、已预约、success、succeeded、booked、confirmed、已确认计为成功；失败、预约失败、failed、failure 不计。其他状态，包括空白，待核对。</small>
+<nav><label><input id="booking-export-synthetic" type="checkbox" required> 这些是合成记录，不含真实患者资料。</label></nav>
+<button id="booking-export-run" type="submit" class="primary" disabled>核对导出记录</button>
+<div id="booking-export-result" role="status" tabindex="-1"></div>
+</form>
+<p>输入只在浏览器处理。结果只说明导出里写了什么，不核实库存、工具调用或取消记录。有初始可用号和工具结果时，可另做<a href="#single-booking">完整快照核验</a>。</p>
 </section><h2>检查任务记录 · 单条或批量</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" tabindex="-1" aria-live="polite">等待输入。</pre></section></div>
 <h2>三类任务怎样检查</h2><table><thead><tr><th>用途与输入</th><th>输出与适用范围</th><th>不能证明什么</th></tr></thead><tbody>
@@ -104,7 +115,7 @@ if(examples.some(item=>item.id===selectedId))select.value=selectedId;
 function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
 function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','single-booking'].includes(selectedId))load();
+$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','single-booking','booking-export'].includes(selectedId))load();
 $('ci-form').onsubmit = event => {
   event.preventDefault();
   const record = {source:'execution_record'};
@@ -184,6 +195,63 @@ $('booking-form').onsubmit = event => {
   bookingResult.focus();
 };
 $('booking-run').disabled = false;
+const exportResult = $('booking-export-result');
+$('booking-export-form').oninput = () => { exportResult.textContent = ''; };
+$('booking-export-form').onsubmit = event => {
+  event.preventDefault();
+  if (!$('booking-export-synthetic').checked) return;
+  const lines = $('booking-export-input').value.split(/\r\n|\r|\n/);
+  const separator = lines.map(line => line.replace(/"(?:[^"]|"")*"/g, ''))
+    .find(line => /[,\t]/.test(line))?.match(/[,\t]/)[0] ?? ',';
+  // Only single-line cells in the specified two-column format; ordinary quoted cells are allowed.
+  const cell = '[ ]*(?:"((?:[^"]|"")*)"|([^",\\t]*?))[ ]*';
+  const recordPattern = new RegExp('^' + cell + '(?:' + separator + cell + ')?$');
+  const successful = new Set(['成功', '预约成功', '已预约', 'success', 'succeeded', 'booked', 'confirmed', '已确认']);
+  const failed = new Set(['失败', '预约失败', 'failed', 'failure']);
+  const groups = new Map();
+  const unresolved = [];
+  let records = 0;
+  let firstRow = true;
+  const readCell = (quoted, plain) => (quoted?.replaceAll('""', '"') ?? plain ?? '').trim();
+  for (const [i, line] of lines.entries()) {
+    if (!line.trim() && !line.includes(separator)) continue;
+    const row = i + 1;
+    const match = recordPattern.exec(line);
+    if (!match && line.includes('"')) {
+      exportResult.textContent = `证据不足：第 ${row} 行的引号或列格式无效。每条记录须占一行，请修正后重试。`;
+      exportResult.focus();
+      return;
+    }
+    const slot = match ? readCell(match[1], match[2]) : '';
+    const status = match ? readCell(match[3], match[4]).toLowerCase() : '';
+    const header = firstRow && ['号源编号', 'slot_id', 'slotid'].includes(slot.toLowerCase()) &&
+      ['预约状态', 'status', 'booking_status', 'bookingstatus'].includes(status);
+    firstRow = false;
+    if (header) continue;
+    records++;
+    if (!match || !validBookingId(slot)) unresolved.push(`第 ${row} 行：列格式或号源编号无效。`);
+    else if (successful.has(status)) recordBookingSuccess(groups, slot, row);
+    else if (!failed.has(status)) unresolved.push(`第 ${row} 行：${status ? '预约状态无法识别' : '缺少预约状态'}。`);
+  }
+  const duplicates = [...groups].filter(([, rows]) => rows.length > 1);
+  exportResult.textContent = '';
+  const summary = document.createElement('p');
+  summary.textContent = duplicates.length ? `发现 ${duplicates.length} 个号源有重复成功记录。` :
+    !records ? '证据不足：没有预约记录。' : unresolved.length ? '当前可核对的行中未发现重复成功记录。' : '给定导出未发现重复成功记录。';
+  exportResult.append(summary);
+  if (duplicates.length || unresolved.length) {
+    const details = document.createElement('ul');
+    for (const message of [...duplicates.map(([slot, rows]) => `${slot}：第 ${rows.join('、')} 行均记录成功。`),
+      ...unresolved.map(message => '证据不足：' + message)]) {
+      const item = document.createElement('li');
+      item.textContent = message;
+      details.append(item);
+    }
+    exportResult.append(details);
+  }
+  exportResult.focus();
+};
+$('booking-export-run').disabled = false;
 // Public browser integration hook uses exactly the same entry as the controls.
 globalThis.taskEvidenceLab={evaluate,examples,load,run,version:VERSION};
 </script></body></html>

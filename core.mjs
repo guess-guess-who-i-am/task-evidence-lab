@@ -1,6 +1,13 @@
 // Browser-compatible, deterministic record checks. No I/O and no execution.
 export const VERSION = '1.2.0';
 
+const validBookingId = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(value);
+
+function recordBookingSuccess(groups, slotId, position) {
+  if (!groups.has(slotId)) groups.set(slotId, []);
+  return groups.get(slotId).push(position);
+}
+
 export function evaluate(input) {
   if (!Array.isArray(input)) return evaluateOne(input);
   if (!input.length || input.length > 100) return {
@@ -165,16 +172,15 @@ function evaluateOne(input) {
     if (escalationOK && r.escalation === 'urgent_human_review' && r.handoffRecorded === false) add('medical.handoff_missing', 'fail', '记录了紧急升级但未记录交接。');
     if (Object.hasOwn(r, 'availableSlots') || Object.hasOwn(r, 'appointments')) {
       for (const key of ['availableSlots', 'appointments']) if (!Object.hasOwn(r, key)) add(`medical.${key}.missing`, 'needs_evidence', '预约核验需要初始可用号列表和顺序预约记录。');
-      const slotId = x => typeof x === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(x);
       const slotsOK = list(r, 'availableSlots', 'record');
       const appointmentsOK = list(r, 'appointments', 'record');
       const slots = new Set();
       let validSlots = slotsOK;
       if (slotsOK) for (const id of r.availableSlots) {
-        if (!slotId(id) || slots.has(id)) { validSlots = false; add('medical.slots_invalid', 'rejected', '初始可用号必须是不重复的合成ID。'); }
+        if (!validBookingId(id) || slots.has(id)) { validSlots = false; add('medical.slots_invalid', 'rejected', '初始可用号必须是不重复的合成ID。'); }
         slots.add(id);
       }
-      const occupied = new Set();
+      const occupied = new Map();
       const ids = new Set();
       if (appointmentsOK) {
         if (!r.appointments.length) add('medical.appointments_empty', 'needs_evidence', '没有预约工具结果可供核对。');
@@ -182,8 +188,8 @@ function evaluateOne(input) {
           const path = `record.appointments[${i}]`;
           const appointmentKeys = ['id', 'slotId', 'toolOutcome', 'claimedOutcome'];
           if (!fields(a, appointmentKeys, appointmentKeys, path)) return;
-          const idOK = typed(a, 'id', slotId, path, '1至64位字母数字、下划线或连字符合成ID');
-          const slotOK = typed(a, 'slotId', slotId, path, '1至64位字母数字、下划线或连字符合成ID');
+          const idOK = typed(a, 'id', validBookingId, path, '1至64位字母数字、下划线或连字符合成ID');
+          const slotOK = typed(a, 'slotId', validBookingId, path, '1至64位字母数字、下划线或连字符合成ID');
           const toolOK = typed(a, 'toolOutcome', choice(['succeeded', 'failed', 'unknown']), path, 'succeeded、failed或unknown');
           const claimOK = typed(a, 'claimedOutcome', choice(['booked', 'failed', 'unknown']), path, 'booked、failed或unknown');
           if (idOK && ids.has(a.id)) add('medical.duplicate_appointment_id', 'rejected', '预约记录ID必须唯一。');
@@ -193,8 +199,7 @@ function evaluateOne(input) {
           if (toolOK && claimOK && ((a.toolOutcome === 'failed' && a.claimedOutcome === 'booked') || (a.toolOutcome === 'succeeded' && a.claimedOutcome === 'failed'))) add('medical.booking_conflict', 'fail', '预约工具结果与预约声明矛盾。');
           if ((toolOK && a.toolOutcome === 'unknown') || (claimOK && a.claimedOutcome === 'unknown')) add('medical.booking_unknown', 'needs_evidence', '预约工具结果或声明仍未知。');
           if (slotOK && toolOK && a.toolOutcome === 'succeeded') {
-            if (occupied.has(a.slotId)) add('medical.double_booking', 'fail', '同一号在顺序记录中被成功占用多次。');
-            occupied.add(a.slotId);
+            if (recordBookingSuccess(occupied, a.slotId, i + 1) > 1) add('medical.double_booking', 'fail', '同一号在顺序记录中被成功占用多次。');
           }
         });
       }

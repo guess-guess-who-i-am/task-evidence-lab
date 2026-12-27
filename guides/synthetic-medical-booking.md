@@ -1,14 +1,22 @@
 # 医疗 Agent 合成预约流程核验：号源、重复占号与失败误报
 
-Synthetic medical booking records: slot availability, duplicate booking and false success
+Paste a two-column synthetic appointment export (slot ID and booking status) to find repeated successful records by source line in your browser. No SQL or starting inventory is needed for this export check. Unknown or missing statuses stay unresolved; the separate snapshot check uses tool outcomes and initial availability.
 
 核心版本 1.2.0，站点修订 1.2.0-site.1。
 
-TaskEvidence Lab 1.2.0 在本地检查合成预约记录：初始快照包含该号，按顺序记录的两次工具调用都成功占用同一个 slotId，就报告 medical.double_booking。失败调用不占号，同号 ID 缺调用结果时证据不足。核对不需要开始或结束时间，也不检测一般时间段重叠；不连接医院系统。
+只有号源编号和预约状态时，直接粘贴两列合成导出。TaskEvidence Lab 在浏览器里找出同号数条明确成功的记录，给出原文行号，无需 SQL 或初始库存。有初始快照和工具结果时，可另用完整预约核验。
 
 [直接核对两条合成预约调用](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-booking)
 
-## 需要什么输入
+[粘贴两列合成预约导出](https://guess-guess-who-i-am.github.io/task-evidence-lab/#booking-export)
+
+## 仅核对导出记录
+
+从表格复制两列（制表符），或粘贴逗号分隔文本（CSV）。先写号源编号，再写预约状态；可带表头“号源编号,预约状态”或“slot_id,status”。每条记录占一行。示例：连续两行填 slot-demo,成功，就会列出这两行。
+
+一次失败加一次成功不算重复。未知、空白或不支持的状态显示证据不足，其他行已经证实的重复仍会列出。导出中的成功只表示该行这样记录；不会核实库存、工具调用或取消重放。只粘贴合成数据。
+
+## 完整快照：需要什么输入
 
 直接核对可填写初始可用号和按顺序记录的两次调用，无需手写 JSON。预约结论与整份流程报告分开；未填的病史、危险信号、升级和交接不计作已提供。
 

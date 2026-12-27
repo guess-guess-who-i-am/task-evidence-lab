@@ -26,8 +26,7 @@ const examples=JSON.parse(source['examples.json']);
 for(const guide of GUIDES){
   let body=`<p lang="en">${esc(guide.english)}</p><p>${esc(guide.intro)}</p>`;
   let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
-  if (guide.action) {
-    const {anchor,target,label}=guide.action;
+  for (const {anchor,target,label} of [guide.action,guide.exportAction].filter(Boolean)) {
     body+=`<p id="${esc(anchor)}">${link('../index.html#'+target,label)}</p>`;
     markdown+=`\n[${label}](${BASE_URL}#${target})\n`;
   }
