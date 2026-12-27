@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {VERSION} from './core.mjs';
 import {evaluate} from './core.mjs';
-import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES} from './site-content.mjs';
+import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES, QUOTE_GUIDE_EN} from './site-content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const names=['core.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
 names.push('batch.json','package.json');
@@ -20,11 +20,18 @@ await writeFile(path.join(root,'dist/index.html'),html);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const link=(url,label)=>`<a href="${esc(url)}">${esc(label)}</a>`;
 const navigation=`<nav>${link(BASE_URL,'运行工具')} · ${link(BASE_URL+'readme.html','使用说明')} · ${GUIDES.map(g=>link(BASE_URL+'guides/'+g.slug+'.html',g.title)).join(' · ')} · ${link(REPOSITORY,'公开仓库')} · ${link(BASE_URL+'sitemap.xml','网站地图')}</nav>`;
-const documentPage=(title,relative,body)=>`<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Agent 任务证据核验工具 | TaskEvidence Lab</title><meta name="description" content="${esc(title)}：TaskEvidence Lab 开源 Agent 任务证据核验工具的可复算说明、输入边界与实际报告。"><meta name="application-version" content="${esc(VERSION)}"><link rel="canonical" href="${BASE_URL+relative}"><meta name="robots" content="index,follow"><meta property="og:title" content="${esc(title)} | TaskEvidence Lab"><meta property="og:type" content="article"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'TechArticle','headline':title,'about':'Agent 任务证据核验','version':VERSION,'url':BASE_URL+relative,'isPartOf':{'@type':'SoftwareApplication','name':'TaskEvidence Lab','version':VERSION,'url':BASE_URL,'codeRepository':REPOSITORY}})}</script><style>body{max-width:900px;margin:auto;padding:24px;font:16px/1.7 system-ui,sans-serif;color:#18252e}nav{line-height:2}a{color:#126342}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f5;padding:16px}h1{line-height:1.3}</style></head><body>${navigation}<main><h1>${esc(title)}</h1>${body}</main><footer>Agent 任务证据核验工具 · 核心版本 ${VERSION} · 站点修订 ${SITE_REVISION}<br>${esc(SITE_SCOPE)}</footer></body></html>\n`;
+const documentPage=(title,relative,body,{lang='zh-CN',description,alternates='',nav=navigation}={})=>`<!doctype html>\n<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}${lang==='en'?'':' | Agent 任务证据核验工具'} | TaskEvidence Lab</title><meta name="description" content="${esc(description??`${title}：TaskEvidence Lab 开源 Agent 任务证据核验工具的可复算说明、输入边界与实际报告。`)}"><meta name="application-version" content="${esc(VERSION)}"><link rel="canonical" href="${BASE_URL+relative}">${alternates}<meta name="robots" content="index,follow"><meta property="og:title" content="${esc(title)} | TaskEvidence Lab"><meta property="og:type" content="article"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'TechArticle','headline':title,'about':lang==='en'?'Verbatim quotation checks':'Agent 任务证据核验','version':VERSION,'url':BASE_URL+relative,'isPartOf':{'@type':'SoftwareApplication','name':'TaskEvidence Lab','version':VERSION,'url':BASE_URL,'codeRepository':REPOSITORY}})}</script><style>body{max-width:900px;margin:auto;padding:24px;font:16px/1.7 system-ui,sans-serif;color:#18252e}nav{line-height:2}a{color:#126342}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f5;padding:16px}h1{line-height:1.3}</style></head><body>${nav}<main><h1>${esc(title)}</h1>${body}</main><footer>${lang==='en'?`TaskEvidence Lab · Version ${VERSION}`:`Agent 任务证据核验工具 · 核心版本 ${VERSION} · 站点修订 ${SITE_REVISION}<br>${esc(SITE_SCOPE)}`}</footer></body></html>\n`;
 await mkdir(path.join(root,'dist/guides'),{recursive:true});
 const examples=JSON.parse(source['examples.json']);
+const quoteGuide=GUIDES.find(guide=>guide.slug==='citation-support-records');
+const enQuotePath=`guides/${QUOTE_GUIDE_EN.slug}.html`;
+const zhQuotePath=`guides/${quoteGuide.slug}.html`;
+const quoteAlternates=[['en',enQuotePath],['zh-CN',zhQuotePath]].map(([lang,relative])=>
+  `<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
 for(const guide of GUIDES){
+  const localized=guide===quoteGuide;
   let body=`<p lang="en">${esc(guide.english)}</p><p>${esc(guide.intro)}</p>`;
+  if(localized) body=`<p><a href="${QUOTE_GUIDE_EN.slug}.html" lang="en" hreflang="en">English guide: ${esc(QUOTE_GUIDE_EN.title)}</a></p>`+body;
   let markdown=`# ${guide.title}\n\n${guide.english}\n\n核心版本 ${VERSION}，站点修订 ${SITE_REVISION}。\n\n${guide.intro}\n`;
   for (const {anchor,target,label} of [guide.batchAction,guide.action,guide.exportAction].filter(Boolean)) {
     body+=`<p id="${esc(anchor)}">${link('../index.html#'+target,label)}</p>`;
@@ -44,13 +51,32 @@ for(const guide of GUIDES){
   }
   body+=`<h2>字段、源码与其他用途</h2><p>${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'guides/'+guide.slug+'.md','本页 Markdown')} · ${link(REPOSITORY+'/blob/main/README.md','仓库 README')}</p>${navigation}`;
   markdown+=`\n## 字段、源码与其他用途\n\n[运行工具](${BASE_URL}) · [完整字段说明](${BASE_URL}schema.md) · [公开仓库](${REPOSITORY}) · [README](${BASE_URL}README.md) · [网站地图](${BASE_URL}sitemap.xml)\n\n${GUIDES.map(g=>`[${g.title}](${BASE_URL}guides/${g.slug}.html)`).join(' · ')}\n`;
-  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body));
+  await writeFile(path.join(root,'dist/guides',guide.slug+'.html'),documentPage(guide.title,'guides/'+guide.slug+'.html',body,localized?{alternates:quoteAlternates}:undefined));
   await writeFile(path.join(root,'dist/guides',guide.slug+'.md'),markdown);
 }
+const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
+const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`;
+const englishBody=`<p>${esc(intro)}</p>
+<p>${link('../index.html#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} (the form is in Chinese).</p>
+<h2>How to check a batch</h2>
+<p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
+<ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
+<h2>Try three results with two synthetic excerpts</h2>
+<p>Enter these two sources once:</p>
+<ul>${sources.map(([id,text])=>`<li><code>${esc(id)}</code>: <code>${esc(text)}</code></li>`).join('')}</ul>
+<p>Add these three quotation rows in order, then click 核对全部引文 (Check all quotations):</p>
+<ol>${cases.map(([id,text,visible,meaning])=>`<li><code>${esc(id)}</code> · <code>${esc(text)}</code><br><strong lang="zh-CN">${esc(visible)}</strong> — ${esc(meaning)}</li>`).join('')}</ol>
+<p>A blank cited ID produces 缺少来源 ID (Missing source ID). Duplicate IDs in the source list must be corrected before checking.</p>
+<h2>What a match means</h2>
+<p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
+<p>If you run only the matching row, the full record still shows <code>needs_evidence</code>: the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>`;
+await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePath,englishBody,{
+  lang:'en',description,alternates:quoteAlternates,nav:englishNav
+}));
 await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
-const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html')];
+const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath];
 await writeFile(path.join(root,'dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(p=>`<url><loc>${BASE_URL+p}</loc></url>`).join('')}</urlset>\n`);
 const publicManifest={
   name:'TaskEvidence Lab',
