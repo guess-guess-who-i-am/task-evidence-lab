@@ -64,13 +64,15 @@ for(const guide of GUIDES){
 }
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
 const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`;
-const goExample=(name,lines)=>`<p>Run ${link(REPOSITORY+'/blob/v1.3.0/evidence_test.go#'+lines,'Example'+name+' (Go v1.3.0)')} in a fresh directory. The Go adapter runs the embedded checker locally and requires Go 1.22+ and Node.js 22+ on PATH.</p>
-<pre><code>git clone --depth 1 --branch v1.3.0 ${REPOSITORY}.git
+const goTag='v1.4.0';
+const goExample=name=>`<p>Run <code>Example${name}</code> in a fresh directory with Git and Go 1.22+. This native Go example needs no Node.js.</p>
+<pre><code>git clone --depth 1 --branch ${goTag} ${REPOSITORY}.git
 cd task-evidence-lab
-go test -v -run '^Example${name}$' .</code></pre>`;
+go test -run '^Example${name}$' -v .</code></pre>
+<p>${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@'+goTag+'#'+name,'Go reference: '+name)} · ${link(REPOSITORY+'/tree/'+goTag,'Source at '+goTag)}</p>`;
 const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
 const englishBody=`<p>${esc(intro)}</p>
-<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')}.</p>
+<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#go">Check quotations in Go</a></p>
 <p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
@@ -84,17 +86,31 @@ const englishBody=`<p>${esc(intro)}</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
 <p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
-<h2>Check quotations in Go</h2>
-<p>Pass a map of source IDs to excerpts and 1–100 quotations to <code>evidence.VerifyQuotes</code>. Each quotation needs a source ID and the exact text. Results follow the input order.</p>
-${goExample('VerifyQuotes','L11-L23')}
-<p>Expect <code>PASS</code> when the three rows match the expected results: “Five” occurs in source a (<code>1 needs_evidence</code>, pending human review), not in b (<code>2 fail</code>), and x is unknown (<code>3 fail</code>).</p>`;
+<h2 id="go">Check quotations by source ID in Go</h2>
+<p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
+<pre><code>sources := map[string]string{"a": "Five tasks.", "b": "Two tasks."}
+quotes := []evidence.Quotation{
+    {SourceID: "a", Text: "Five"},
+    {SourceID: "b", Text: "Five"},
+    {SourceID: "x", Text: "Five"},
+}
+for i, c := range evidence.CheckQuotes(sources, quotes) {
+    fmt.Println(i+1, quotes[i].SourceID, c.Status, c.Code)
+}
+// Output:
+// 1 a needs_evidence citation.exact_match
+// 2 b fail citation.quote_mismatch
+// 3 x fail citation.unknown_evidence</code></pre>
+${goExample('CheckQuotes')}
+<p>Go reports <code>PASS</code> when all three results match the example. Only source a contains the exact words. Review the context yourself to decide whether it supports the claim. Source b lacks the text and x is unknown.</p>
+<p>The check uses the cited excerpt only. It does not fetch or normalize text. A blank ID, quotation or cited excerpt is <code>rejected</code>. The older <code>ExampleVerifyQuotes</code> (v1.3.0) requires Node.js 22+.</p>`;
 await writeFile(path.join(root,'dist',enQuotePath),documentPage(title,enQuotePath,englishBody,{
   lang:'en',description,alternates:quoteAlternates,nav:englishNav
 }));
 await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary to the reported counts, exit code and claimed result. It runs in your browser without uploading the log.</p>
-<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')}.</p>
+<p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#go">Check a TAP summary in Go</a></p>
 <p>${link(mcpSetup,'Local MCP setup and check_test_report example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass a <code>record</code> with the saved TAP or Node.js summary and the reported outcome, counts and exit code. The tool flags conflicts without running the command or authenticating the log.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
@@ -102,10 +118,15 @@ const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary
 # fail 1</pre>
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
 <h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
-<h2>Check a saved CI record in Go</h2>
-<p>Pass the JSON bytes of a <code>kind: code</code> record to <code>evidence.Evaluate</code>. Include the saved TAP or Node.js summary, reported counts, exit code and result. The checker reads the command as text and never executes it.</p>
-${goExample('Evaluate','L24-L32')}
-<p>Expect <code>PASS</code> from Go because the example checks that <code>Report.Status</code> is <code>fail</code>: the summary reports one failure despite the success claim and exit code 0. A nil Go error only means the check ran.</p>`;
+<h2 id="go">Check a pass claim against a TAP summary in Go</h2>
+<p>Pass one saved Node-style TAP log and the recorded exit code to <code>evidence.CheckTAPPass</code>. Use <code>nil</code> for an unknown exit code. Here the job claimed success and exited with 0, but the summary lists one failure.</p>
+<pre><code>exitCode := 0
+check := evidence.CheckTAPPass("# tests 1\\n# pass 0\\n# fail 1", &amp;exitCode)
+fmt.Println(check.Status, check.Code)
+// Output: fail code.outcome_conflict</code></pre>
+${goExample('CheckTAPPass')}
+<p>Go reports <code>PASS</code> because the example correctly flags the contradiction. The check returns <code>fail</code> for a conflict and <code>needs_evidence</code> otherwise, never <code>pass</code>. Review the original run before accepting a pass claim.</p>
+<p>Use unindented summary counts. A top-level <code>not ok</code> counts against the claim even with a directive. This is not a general TAP parser. The older <code>ExampleEvaluate</code> (v1.3.0) checks a full JSON record and requires Node.js 22+.</p>`;
 await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,enCiPath,ciBody,{
   lang:'en',about:'CI test evidence',description:CI_GUIDE_EN.description,alternates:ciAlternates,
   nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')}</nav>`

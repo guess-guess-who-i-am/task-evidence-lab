@@ -14,6 +14,18 @@ Code test evidence: TAP and Node test summary consistency
 
 例如完整摘要记录了失败，退出码为 0 或报告声称通过，规则会标记 fail 并列出原因；只有任意格式的孤立失败行、无其他明确失败依据时，结果是 needs_evidence。若截断摘要仍有可识别的 # fail 1，报告保留摘要不全的提示，也会标记已识别的失败。pass 只表示给定记录符合规则。浏览器本地处理，不上传输入、不运行命令，也不认证日志。
 
+## 用 Go 查归档 TAP 日志：退出码为 0，为什么不能算全过？
+
+CI 报告写着“全部通过”，但保存的日志末尾有一行 # fail 1。把一份 Node 风格的 TAP 日志传给 evidence.CheckTAPPass(log, &exitCode)，退出码未知时第二个参数传 nil。示例返回 fail code.outcome_conflict。
+
+tap_test.go 中的示例只核对根级摘要和失败信号，不重跑测试。即使没有发现矛盾，结果也只是 needs_evidence，不会给出 pass。
+
+在空目录中用 Go 1.22 或更高版本运行，无需 Node.js。PASS 表示示例输出与预期一致。
+
+git clone --depth 1 --branch v1.4.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+
+go -C task-evidence-lab test -count=1 -v -run ExampleCheckTAPPass
+
 ## 需要什么输入
 
 使用 kind=code、schemaVersion=1、synthetic 布尔值和 record。record.source 区分 self_report 与 execution_record；只自报成功始终是 needs_evidence。

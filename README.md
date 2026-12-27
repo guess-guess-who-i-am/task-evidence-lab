@@ -32,8 +32,8 @@
 
 Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0` (Go 1.22+). Use the two pure Go checks below without Node.js, a network connection or a JSON envelope.
 
-* [CheckTAPPass](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab#CheckTAPPass) compares a saved Node-style TAP summary with a claim that the run passed. Pass the log string and a pointer to the recorded exit code (`nil` if unknown). `# fail 1` contradicts the claim even when the exit code is zero. A clean summary by itself is insufficient evidence. Not a full TAP parser: a root `not ok` is treated as negative evidence even with a directive.
-* [CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab#CheckQuotes) checks exact quotations against a map of source IDs to excerpts. It distinguishes missing source IDs from text not found in the indicated excerpt. A literal match still needs human review.
+* [CheckTAPPass](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0#CheckTAPPass) compares a saved Node-style TAP summary with a claim that the run passed. Pass the log string and a pointer to the recorded exit code (`nil` if unknown). `# fail 1` contradicts the claim even when the exit code is zero. A clean summary by itself is insufficient evidence. Not a full TAP parser: a root `not ok` is treated as negative evidence even with a directive.
+* [CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0#CheckQuotes) checks exact quotations against a map of source IDs to excerpts. It distinguishes missing source IDs from text not found in the indicated excerpt. A literal match still needs human review.
 
 Try both [TAP](tap_test.go) and [quotation](quote_test.go) examples from a fresh Go module after the install above:
 

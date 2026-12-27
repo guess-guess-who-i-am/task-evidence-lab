@@ -22,6 +22,18 @@ Batch-check quotes against the supplied source passages by ID in a ready-to-use 
 
 逐字匹配只表示给定原文包含这段引文；不会生成支持标签或审核者。仅用这两个字段时，逐字匹配的完整记录仍为 needs_evidence。已有人工审核信息时，可以继续用下方说明中的 JSON 记录。
 
+## 用 Go 批量查错引：原文里有这句话，却标错了来源
+
+把按 ID 保存的原文和每条引文的 SourceID、Text 传给 evidence.CheckQuotes(sources, quotes)。函数按输入顺序返回结果，只在指定来源中逐字查找。
+
+quote_test.go 中，a 是“Five tasks.”，b 是“Two tasks.”。同一个“Five”标为 a 得 needs_evidence（逐字匹配，语义待审），标为 b 得 fail（citation.quote_mismatch），标为不存在的 x 得 fail（citation.unknown_evidence）。
+
+在空目录中用 Go 1.22 或更高版本运行，无需 Node.js。PASS 表示示例输出与预期一致。
+
+git clone --depth 1 --branch v1.4.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+
+go -C task-evidence-lab test -count=1 -v -run ExampleCheckQuotes
+
 ## 需要什么输入
 
 使用 kind=citation、schemaVersion=1、synthetic 布尔值和 record。record.evidence 是含唯一 id 与 text 的数组。record.claims 每项含 id、statement、evidenceId、quote、supportLabel、reviewer。

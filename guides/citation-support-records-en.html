@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Batch check quotations by source ID | TaskEvidence Lab</title><meta name="description" content="Check whether each quotation appears verbatim in the source excerpt it cites. Try three examples in a browser form that keeps the text on your device."><meta name="application-version" content="1.2.0"><link rel="canonical" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records-en.html"><link rel="alternate" hreflang="en" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records-en.html"><link rel="alternate" hreflang="zh-CN" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records.html"><meta name="robots" content="index,follow"><meta property="og:title" content="Batch check quotations by source ID | TaskEvidence Lab"><meta property="og:type" content="article"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Batch check quotations by source ID","about":"Verbatim quotation checks","version":"1.2.0","url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records-en.html","isPartOf":{"@type":"SoftwareApplication","name":"TaskEvidence Lab","version":"1.2.0","url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab"}}</script><style>body{max-width:900px;margin:auto;padding:24px;font:16px/1.7 system-ui,sans-serif;color:#18252e}nav{line-height:2}a{color:#126342}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f5;padding:16px}h1{line-height:1.3}</style></head><body><nav><a href="citation-support-records.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav><main><h1>Batch check quotations by source ID</h1><p>Use TaskEvidence Lab before human review of reports or research notes. Provide the excerpts and the source ID cited by each quotation. The form flags a missing or unknown ID and a quotation that does not appear in the excerpt it cites.</p>
-<p><a href="../index.html?lang=en#batch-quote">Open the batch quotation checker</a>.</p>
+<p><a href="../index.html?lang=en#batch-quote">Open the batch quotation checker</a> · <a href="#go">Check quotations in Go</a></p>
 <p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports">Local MCP setup and verify_quotes example</a> (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
@@ -14,10 +14,25 @@
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
 <p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
-<h2>Check quotations in Go</h2>
-<p>Pass a map of source IDs to excerpts and 1–100 quotations to <code>evidence.VerifyQuotes</code>. Each quotation needs a source ID and the exact text. Results follow the input order.</p>
-<p>Run <a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.3.0/evidence_test.go#L11-L23">ExampleVerifyQuotes (Go v1.3.0)</a> in a fresh directory. The Go adapter runs the embedded checker locally and requires Go 1.22+ and Node.js 22+ on PATH.</p>
-<pre><code>git clone --depth 1 --branch v1.3.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
+<h2 id="go">Check quotations by source ID in Go</h2>
+<p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
+<pre><code>sources := map[string]string{"a": "Five tasks.", "b": "Two tasks."}
+quotes := []evidence.Quotation{
+    {SourceID: "a", Text: "Five"},
+    {SourceID: "b", Text: "Five"},
+    {SourceID: "x", Text: "Five"},
+}
+for i, c := range evidence.CheckQuotes(sources, quotes) {
+    fmt.Println(i+1, quotes[i].SourceID, c.Status, c.Code)
+}
+// Output:
+// 1 a needs_evidence citation.exact_match
+// 2 b fail citation.quote_mismatch
+// 3 x fail citation.unknown_evidence</code></pre>
+<p>Run <code>ExampleCheckQuotes</code> in a fresh directory with Git and Go 1.22+. This native Go example needs no Node.js.</p>
+<pre><code>git clone --depth 1 --branch v1.4.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git
 cd task-evidence-lab
-go test -v -run '^ExampleVerifyQuotes$' .</code></pre>
-<p>Expect <code>PASS</code> when the three rows match the expected results: “Five” occurs in source a (<code>1 needs_evidence</code>, pending human review), not in b (<code>2 fail</code>), and x is unknown (<code>3 fail</code>).</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>
+go test -run '^ExampleCheckQuotes$' -v .</code></pre>
+<p><a href="https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0#CheckQuotes">Go reference: CheckQuotes</a> · <a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/v1.4.0">Source at v1.4.0</a></p>
+<p>Go reports <code>PASS</code> when all three results match the example. Only source a contains the exact words. Review the context yourself to decide whether it supports the claim. Source b lacks the text and x is unknown.</p>
+<p>The check uses the cited excerpt only. It does not fetch or normalize text. A blank ID, quotation or cited excerpt is <code>rejected</code>. The older <code>ExampleVerifyQuotes</code> (v1.3.0) requires Node.js 22+.</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>
