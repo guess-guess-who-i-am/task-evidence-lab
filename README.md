@@ -1,6 +1,6 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.3.1。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.4.0。新建的轻量记录规则检查器，无第三方背书。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
 
@@ -30,7 +30,18 @@
 
 ## Go: verify quotations by source ID and check saved TAP reports
 
-Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.3.1` in a Go module (Go 1.22+, Node.js 22+ on PATH). [Runnable examples](evidence_test.go) · [Go API](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab). The embedded checker runs locally via Node, without a network call. No JS project setup required.
+Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.4.0` (Go 1.22+). Use the two pure Go checks below without Node.js, a network connection or a JSON envelope.
+
+* [CheckTAPPass](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab#CheckTAPPass) compares a saved Node-style TAP summary with a claim that the run passed. Pass the log string and a pointer to the recorded exit code (`nil` if unknown). `# fail 1` contradicts the claim even when the exit code is zero. A clean summary by itself is insufficient evidence. Not a full TAP parser: a root `not ok` is treated as negative evidence even with a directive.
+* [CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab#CheckQuotes) checks exact quotations against a map of source IDs to excerpts. It distinguishes missing source IDs from text not found in the indicated excerpt. A literal match still needs human review.
+
+Try both [TAP](tap_test.go) and [quotation](quote_test.go) examples from a fresh Go module after the install above:
+
+```sh
+go test -v -run '^ExampleCheck(TAPPass|Quotes)$' github.com/guess-guess-who-i-am/task-evidence-lab
+```
+
+For full evidence records use `Evaluate` or `VerifyQuotes` with Node.js 22+ on PATH. [Full record examples](evidence_test.go) · [Go API](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab). These two functions use the embedded checker locally, without a network call.
 
 - `evidence.VerifyQuotes(ctx, excerpts, quotes)` returns a numbered report per quote. A literal match needs human review; a missing ID or a quote found only in a different passage fails. No fuzzy or semantic matching.
 - `evidence.Evaluate(ctx, data)` checks JSON. A saved TAP summary with one failed test and a zero exit code can contradict a claimed pass. Only accept `err == nil && report.Status == "pass"`. No test reruns or authentication of logs.
