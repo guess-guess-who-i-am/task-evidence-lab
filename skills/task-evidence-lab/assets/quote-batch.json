@@ -1,0 +1,80 @@
+[
+  {
+    "schemaVersion": 1,
+    "kind": "citation",
+    "synthetic": true,
+    "record": {
+      "evidence": [
+        {
+          "id": "E0",
+          "text": "Synthetic sample: 10 tasks."
+        },
+        {
+          "id": "E1",
+          "text": "Synthetic study: the sample contained 20 tasks. No clinical outcome was measured."
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "statement": "The synthetic study had 20 tasks.",
+          "evidenceId": "E1",
+          "quote": "the sample contained 20 tasks",
+          "supportLabel": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "citation",
+    "synthetic": true,
+    "record": {
+      "evidence": [
+        {
+          "id": "E0",
+          "text": "Synthetic sample: 10 tasks."
+        },
+        {
+          "id": "E1",
+          "text": "Synthetic study: the sample contained 20 tasks. No clinical outcome was measured."
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "statement": "The synthetic study had 20 tasks.",
+          "evidenceId": "E0",
+          "quote": "the sample contained 20 tasks",
+          "supportLabel": "uncertain"
+        }
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "citation",
+    "synthetic": true,
+    "record": {
+      "evidence": [
+        {
+          "id": "E0",
+          "text": "Synthetic sample: 10 tasks."
+        },
+        {
+          "id": "E1",
+          "text": "Synthetic study: the sample contained 20 tasks. No clinical outcome was measured."
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "statement": "The synthetic study had 20 tasks.",
+          "evidenceId": "UNKNOWN",
+          "quote": "the sample contained 20 tasks",
+          "supportLabel": "uncertain"
+        }
+      ]
+    }
+  }
+]
