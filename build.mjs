@@ -68,8 +68,10 @@ const goExample=(name,lines)=>`<p>Run ${link(REPOSITORY+'/blob/v1.3.0/evidence_t
 <pre><code>git clone --depth 1 --branch v1.3.0 ${REPOSITORY}.git
 cd task-evidence-lab
 go test -v -run '^Example${name}$' .</code></pre>`;
+const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
 const englishBody=`<p>${esc(intro)}</p>
 <p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')}.</p>
+<p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
 <h2>How to check a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
 <ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
@@ -93,6 +95,7 @@ await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 const ciBody=`<p>TaskEvidence Lab compares one saved TAP or Node.js test summary to the reported counts, exit code and claimed result. It runs in your browser without uploading the log.</p>
 <p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')}.</p>
+<p>${link(mcpSetup,'Local MCP setup and check_test_report example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass a <code>record</code> with the saved TAP or Node.js summary and the reported outcome, counts and exit code. The tool flags conflicts without running the command or authenticating the log.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
 # pass 0
