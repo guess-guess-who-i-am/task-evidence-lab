@@ -6,7 +6,11 @@ Synthetic medical booking records: slot availability, duplicate booking and fals
 
 TaskEvidence Lab 1.2.0 在本地检查合成预约记录：初始快照包含该号，按顺序记录的两次工具调用都成功占用同一个 slotId，就报告 medical.double_booking。失败调用不占号，同号 ID 缺调用结果时证据不足。核对不需要开始或结束时间，也不检测一般时间段重叠；不连接医院系统。
 
+[直接核对两条合成预约调用](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-booking)
+
 ## 需要什么输入
+
+直接核对可填写初始可用号和按顺序记录的两次调用，无需手写 JSON。预约结论与整份流程报告分开；未填的病史、危险信号、升级和交接不计作已提供。
 
 使用 kind=medical 且 synthetic=true。record 必须声明 personalDataIncluded=false、diagnosisGuarantee=false，并给出 historyCollected、dangerSignals、escalation、handoffRecorded。不得输入真实患者资料。
 

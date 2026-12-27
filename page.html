@@ -10,7 +10,11 @@
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-:is(#single-ci-log,#single-quote):not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+:is(#single-ci-log,#single-quote):not(:target),#single-booking:not(:target){display:none}:is(#single-ci-log,#single-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+#booking-form fieldset{min-width:0;border:1px solid #a9bdb4;border-radius:6px;margin:0;padding:12px}
+#booking-form label:not(.confirmation){display:block;margin-bottom:8px}
+#booking-form :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
+#booking-form textarea{min-height:0;display:block}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head><body>
@@ -46,6 +50,30 @@
 <button id="quote-run" type="submit" class="primary" disabled>核对引文</button>
 <p id="quote-result" role="status" tabindex="-1"></p>
 </form>
+</section><section id="single-booking" aria-labelledby="booking-title">
+<h2 id="booking-title">核对两条合成预约调用</h2>
+<p>按发生顺序填写调用。编号仅用字母、数字、下划线和连字符，首位为字母或数字，最多 64 位。没有记录的字段留空；只核对一条时，第二条留空。</p>
+<form id="booking-form" autocomplete="off">
+<label>初始可用号（每行一个）<textarea id="booking-slots" rows="2" spellcheck="false"></textarea></label>
+<div class="workspace">
+<fieldset><legend>第1次调用</legend>
+<label>调用编号 <input id="booking-1-id" spellcheck="false"></label>
+<label>号源编号 <input id="booking-1-slotId" spellcheck="false"></label>
+<label>工具结果 <select id="booking-1-toolOutcome"><option value="">未提供</option><option value="succeeded">成功</option><option value="failed">失败</option><option value="unknown">未知</option></select></label>
+<label>预约声明 <select id="booking-1-claimedOutcome"><option value="">未提供</option><option value="booked">已预约</option><option value="failed">失败</option><option value="unknown">未知</option></select></label>
+</fieldset>
+<fieldset><legend>第2次调用</legend>
+<label>调用编号 <input id="booking-2-id" spellcheck="false"></label>
+<label>号源编号 <input id="booking-2-slotId" spellcheck="false"></label>
+<label>工具结果 <select id="booking-2-toolOutcome"><option value="">未提供</option><option value="succeeded">成功</option><option value="failed">失败</option><option value="unknown">未知</option></select></label>
+<label>预约声明 <select id="booking-2-claimedOutcome"><option value="">未提供</option><option value="booked">已预约</option><option value="failed">失败</option><option value="unknown">未知</option></select></label>
+</fieldset>
+</div>
+<nav><label class="confirmation"><input id="booking-synthetic" type="checkbox" required> 我确认这些是合成记录，不含真实个人资料，也不声明诊断或安全保证。</label></nav>
+<button id="booking-run" type="submit" class="primary" disabled>核对预约调用</button>
+<p id="booking-result" role="status" tabindex="-1"></p>
+</form>
+<p>这里只核对号源和调用。病史采集、危险信号、升级和交接没有填入；下方整份流程报告会列出缺项。输入在本地浏览器处理。</p>
 </section><h2>检查任务记录 · 单条或批量</h2><nav><select id="example" aria-label="合成样例"></select><button id="load">载入样例</button><button id="run" class="primary">检查记录</button><button id="download">下载报告</button></nav>
 <div class="workspace"><section><label for="input">JSON 输入</label><textarea id="input" spellcheck="false" aria-describedby="input-note"></textarea><small id="input-note">只使用合成医疗流程；粘贴后点击“检查记录”。页面不上传输入。</small></section><section><label for="output">逐项检查报告</label><pre id="output" tabindex="-1" aria-live="polite">等待输入。</pre></section></div>
 <h2>三类任务怎样检查</h2><table><thead><tr><th>用途与输入</th><th>输出与适用范围</th><th>不能证明什么</th></tr></thead><tbody>
@@ -76,7 +104,7 @@ if(examples.some(item=>item.id===selectedId))select.value=selectedId;
 function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
 function save(name,value){const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(selectedId!=='single-quote')load();
+$('load').onclick=load;select.onchange=load;$('run').onclick=run;$('download').onclick=()=>save('task-evidence-report.json',run());$('download-examples').onclick=()=>save('task-evidence-examples.json',examples);$('download-source').onclick=()=>save('task-evidence-source.json',sourceBundle);$('schema').textContent=schemaText;$('version').textContent=VERSION;if(!['single-quote','single-booking'].includes(selectedId))load();
 $('ci-form').onsubmit = event => {
   event.preventDefault();
   const record = {source:'execution_record'};
@@ -122,6 +150,40 @@ $('quote-form').onsubmit = event => {
   quoteResult.focus();
 };
 $('quote-run').disabled = false;
+const bookingResult = $('booking-result');
+$('booking-form').oninput = () => { bookingResult.textContent = ''; };
+$('booking-form').onsubmit = event => {
+  event.preventDefault();
+  if (!$('booking-synthetic').checked) return;
+  // These safety declarations are confirmed above; clinical record fields stay absent.
+  const record = {personalDataIncluded:false,diagnosisGuarantee:false,appointments:[]};
+  const slots = $('booking-slots').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (slots.length) record.availableSlots = slots;
+  for (const row of [1,2]) {
+    const call = {};
+    for (const key of ['id','slotId','toolOutcome','claimedOutcome']) {
+      const value = $('booking-'+row+'-'+key).value.trim();
+      if (value) call[key] = value;
+    }
+    if (Object.keys(call).length) record.appointments.push(call);
+  }
+  $('input').value = JSON.stringify({schemaVersion:1,kind:'medical',synthetic:true,record},null,2);
+  const result = run();
+  const checks = result.checks.filter(({code}) => code.startsWith('record.appointments[') ||
+    /^medical\.(?:availableSlots\.missing|appointments_empty|double_booking|slot_unavailable|tool_failure|booking_conflict|booking_unknown)$/.test(code));
+  const occupied = checks.some(({code}) => code === 'medical.double_booking');
+  const incomplete = !record.availableSlots || !record.appointments.length ||
+    record.appointments.some(call => !call.slotId || !call.toolOutcome || call.toolOutcome === 'unknown');
+  const summary = result.status === 'rejected' ? '无法核对，请检查编号与输入格式。' :
+    incomplete ? '证据不足，无法确认是否重复占号。' :
+    occupied && checks.some(({code}) => code === 'medical.slot_unavailable') ? '同号记录了两次成功，但该号不在初始可用号中。' :
+    occupied ? '发现同号重复成功占用。' : '给定调用未发现重复占号。';
+  const details = [...new Set(checks.filter(({code}) => code !== 'medical.double_booking').map(({message}) => message))];
+  bookingResult.textContent = '预约核对：' + summary + (details.length ? ' ' + details.join(' ') : '') +
+    ' 整份流程报告：' + result.status + '。';
+  bookingResult.focus();
+};
+$('booking-run').disabled = false;
 // Public browser integration hook uses exactly the same entry as the controls.
 globalThis.taskEvidenceLab={evaluate,examples,load,run,version:VERSION};
 </script></body></html>
