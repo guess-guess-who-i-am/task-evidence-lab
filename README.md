@@ -6,7 +6,7 @@
 
 ## Local MCP server: check quotes against sources and verify saved test reports
 
-[Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.0/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
+[Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.1/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
 
 ```json
 {"mcpServers":{"task-evidence-lab":{"command":"node","args":["/absolute/path/to/task-evidence-lab/mcp.mjs"]}}}

@@ -18,7 +18,11 @@ const record = object({
   logFormat: { enum: ['tap', 'node-test'] },
   tests: object({ passed: { type: 'integer', minimum: 0 }, failed: { type: 'integer', minimum: 0 } }),
   claimedOutcome: { enum: ['passed', 'failed', 'unknown'] }
-}, ['source', 'task', 'claimedOutcome']);
+}, []);
+record.anyOf = [
+  { required: ['source', 'task', 'claimedOutcome'] },
+  { required: ['log', 'tests'] }
+];
 const evidence = object({ schemaVersion: { const: 1 }, kind: { enum: ['code', 'medical', 'citation'] },
   synthetic: { type: 'boolean' }, record: { type: 'object' } });
 const tools = [
@@ -29,7 +33,7 @@ const tools = [
   },
   {
     name: 'check_test_report',
-    description: 'Compare a saved TAP or Node test summary with counts, exit code and claimed outcome. Supply command, environment, log, exitCode and tests for execution records. Never runs commands or authenticates logs.',
+    description: 'Compare an archived TAP or Node test summary (record.log) with reported pass and fail counts (record.tests). Those two fields suffice to flag a count mismatch; matching counts alone do not establish execution or a pass. For a full evidence check, supply the recorded source, task, command, environment, exitCode and claimedOutcome if known. Never runs commands or authenticates logs.',
     inputSchema: object({ record, synthetic: { type: 'boolean', default: false } }, ['record'])
   },
   {

@@ -79,6 +79,24 @@ test('test summary vs claimed success, conflicting TAP and incomplete logs', () 
   assert.doesNotMatch(JSON.stringify(results), /never-run-this/);
 });
 
+test('the advertised archive-only call distinguishes disagreement, alignment and missing summary', () => {
+  const tests = { passed: 2, failed: 0 };
+  const logs = ['# tests 1\n# pass 1\n# fail 0', '# tests 2\n# pass 2\n# fail 0', 'TAP version 13\nok 1\n1..1'];
+  const [list, ...results] = run(rpc(1, 'tools/list'), ...logs.map((log, i) =>
+    call(i + 2, 'check_test_report', { record: { log, tests } })));
+  const { required, anyOf } = list.tools.find(t => t.name === 'check_test_report').inputSchema.properties.record;
+  assert.deepEqual(required, []);
+  assert.deepEqual(anyOf.map(branch => branch.required), [['source', 'task', 'claimedOutcome'], ['log', 'tests']]);
+  const reports = results.map(({ structuredContent }) => structuredContent);
+  assert.deepEqual(reports.map(r => r.status), ['fail', 'needs_evidence', 'needs_evidence']);
+  assert.ok(reports[0].checks.some(c => c.code === 'code.counts_mismatch'));
+  assert.ok(reports[1].checks.some(c => c.code === 'code.log_parsed'));
+  assert.ok(reports[1].checks.some(c => c.code === 'record.source.missing'));
+  assert.ok(reports[2].checks.some(c => c.code === 'code.log_unrecognized'));
+  assert.ok(reports.slice(1).every(r => !r.checks.some(c => c.code === 'code.counts_mismatch')));
+  assert.ok(reports.every(r => !r.checks.some(c => c.code === 'code.outcome_conflict')));
+});
+
 test('v1 batches preserve core judgments across all three kinds; no real medical data', () => {
   const base = { schemaVersion: 1, synthetic: true };
   const input = [{ ...base, kind: 'code', record }, { ...base, kind: 'medical', synthetic: false, record: {} },

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "task-evidence-lab",
   "display_name": "TaskEvidence Lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "TaskEvidence Lab"
   },
@@ -26,7 +26,7 @@
     },
     {
       "name": "check_test_report",
-      "description": "Check a saved TAP or Node.js test report against declared counts, outcome and exit code."
+      "description": "Compare an archived TAP or Node test summary with reported pass/fail counts. Supply only record.log and record.tests when execution metadata is unavailable; a mismatch fails and matching counts alone do not prove a pass. Minimal example (returns fail): {\"record\":{\"log\":\"# tests 1\\n# pass 1\\n# fail 0\",\"tests\":{\"passed\":2,\"failed\":0}}}"
     },
     {
       "name": "check_evidence",
