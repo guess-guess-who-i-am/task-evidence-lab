@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.guess-guess-who-i-am/task-evidence-lab",
   "title": "TaskEvidence Lab",
-  "description": "Check quotes by source ID, compare saved TAP summaries with reported counts and check synthetic booking conflicts locally.",
+  "description": "Check quotes by source ID, compare archived TAP counts and check synthetic bookings.",
   "version": "1.0.1",
   "websiteUrl": "https://guess-guess-who-i-am.github.io/task-evidence-lab/",
   "repository": {
