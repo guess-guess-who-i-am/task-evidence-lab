@@ -16,7 +16,9 @@ Code test evidence: TAP and Node test summary consistency
 
 每次只查一份 Node 风格 TAP 的根级摘要，退出码未知传 nil。负数申报会被拒绝。非零退出码、日志明确失败等冲突优先；摘要截断时仍比对已有数字，缺项不按零算。无冲突也只返回 needs_evidence，不能证明测试已通过。
 
-[tappass · ExampleCheck (v1.5.0)](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/tappass/check_test.go) · 在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。
+[在线运行 tappass · ExampleCheck (v1.5.0)](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#example-Check) · [查看源码](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/tappass/check_test.go)
+
+本地运行：在空目录中使用 Go 1.22+，无需 Node.js。PASS 只表示示例输出符合预期。
 
 ```sh
 git clone --depth 1 --branch v1.5.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git

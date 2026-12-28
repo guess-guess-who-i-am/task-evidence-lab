@@ -18,7 +18,9 @@ Batch-check quotes against the supplied source passages by ID in a ready-to-use 
 
 原文 a 是“Five tasks.”，b 是“Two tasks.”。引文表的第 2 行 a,Five 逐字匹配，仍需人工判断语义（needs_evidence）；第 3 行 b,Five 标错来源（citation.quote_mismatch）；第 4 行 x,Five 的来源不存在（citation.unknown_evidence）。
 
-[quotecheck · ExampleCheckCSV (v1.5.0)](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/quotecheck/csv_test.go) · 在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。
+[在线运行 quotecheck · ExampleCheckCSV (v1.5.0)](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#example-CheckCSV) · [查看源码](https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/v1.5.0/quotecheck/csv_test.go)
+
+本地运行：在空目录中使用 Go 1.22+，无需 Node.js。PASS 只表示示例输出符合预期。
 
 ```sh
 git clone --depth 1 --branch v1.5.0 https://github.com/guess-guess-who-i-am/task-evidence-lab.git

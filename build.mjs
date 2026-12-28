@@ -52,13 +52,16 @@ const tapCheck={
 };
 function packageExample(task,lang){
   const [heading,input,result]=task[lang];
-  const url=`${REPOSITORY}/blob/v1.5.0/${task.pkg}/${task.file}`;
-  const label=`${task.pkg} · ${task.example} (v1.5.0)`;
-  const setup=lang==='zh'?'在空目录中用 Go 1.22+ 运行，无需 Node.js。PASS 只表示示例输出符合预期。':'Run in an empty directory with Go 1.22+; no Node.js required. PASS means the example produced the expected output.';
-  const commands=`git clone --depth 1 --branch v1.5.0 ${REPOSITORY}.git\ngo -C task-evidence-lab test -count=1 -v -run '^${task.example}$' ./${task.pkg}`;
+  const tag='v1.5.0';
+  const sourceUrl=`${REPOSITORY}/blob/${tag}/${task.pkg}/${task.file}`;
+  const runUrl=`https://pkg.go.dev/${REPOSITORY.replace('https://','')}@${tag}/${task.pkg}#example-${task.example.replace(/^Example/,'')}`;
+  const label=`${lang==='zh'?'在线运行':'Run online:'} ${task.pkg} · ${task.example} (${tag})`;
+  const sourceLabel=lang==='zh'?'查看源码':'View source';
+  const setup=lang==='zh'?'本地运行：在空目录中使用 Go 1.22+，无需 Node.js。PASS 只表示示例输出符合预期。':'To run locally, use Go 1.22+ in an empty directory; no Node.js required. PASS means the example produced the expected output.';
+  const commands=`git clone --depth 1 --branch ${tag} ${REPOSITORY}.git\ngo -C task-evidence-lab test -count=1 -v -run '^${task.example}$' ./${task.pkg}`;
   return {
-    html:`<h2 id="${task.pkg}">${esc(heading)}</h2><p>${esc(input)}</p><p>${esc(result)}</p><p>${link(url,label)} · ${esc(setup)}</p><pre><code>${esc(commands)}</code></pre>`,
-    markdown:`\n## ${heading}\n\n${input}\n\n${result}\n\n[${label}](${url}) · ${setup}\n\n\`\`\`sh\n${commands}\n\`\`\`\n`
+    html:`<h2 id="${task.pkg}">${esc(heading)}</h2><p>${esc(input)}</p><p>${esc(result)}</p><p>${link(runUrl,label)} · ${link(sourceUrl,sourceLabel)}</p><p>${esc(setup)}</p><pre><code>${esc(commands)}</code></pre>`,
+    markdown:`\n## ${heading}\n\n${input}\n\n${result}\n\n[${label}](${runUrl}) · [${sourceLabel}](${sourceUrl})\n\n${setup}\n\n\`\`\`sh\n${commands}\n\`\`\`\n`
   };
 }
 const enBookingPath=`guides/${BOOKING_GUIDE_EN.slug}.html`;
