@@ -37,6 +37,28 @@ Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0` (
 | A CI pass claim with reported counts, exit code and an archived Node-style TAP summary | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#Check) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#example-Check)) | Compares tests, pass and fail counts. Claiming 3 passes when TAP shows 2 passes and 1 skip returns `code.counts_mismatch` even at exit zero. It never certifies a pass. |
 | Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#CheckCSV) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#example-CheckCSV)) | Reports each quotation’s starting line, source ID and exact-match verdict. On line 3, `b,Five` fails with `citation.quote_mismatch`: only source `a` contains `Five`. This is not a semantic check. |
 
+### Run the checks on your own TAP or CSV files
+
+Install the [TaskEvidence Lab file command (Go v1.6.0)](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.6.0/cmd/task-evidence-files) with Go 1.22+. Put `GOBIN` (default `$(go env GOPATH)/bin`) on your `PATH`. The installed command runs offline.
+
+```sh
+go install github.com/guess-guess-who-i-am/task-evidence-lab/cmd/task-evidence-files@v1.6.0
+```
+
+For one archived Node-style TAP file with root summary counts, enter the reported tests, passes and failures, including zeros. Omit `-exit` if the recorded job exit code is unknown. If `report.tap` records 7 passes, this prints JSON with `code.counts_mismatch` and exits 3. Matching counts do not prove the tests ran or authenticate the report.
+
+```sh
+task-evidence-files tap -tests 7 -pass 8 -fail 0 -exit 0 report.tap
+```
+
+For two CSV files with headers `id,text` and `source_id,quote`, use unique source IDs. The JSON identifies each quotation by starting line and source ID. Wrong text (`citation.quote_mismatch`) or an unknown ID (`citation.unknown_evidence`) fails with exit 3. A literal match alone still needs review (exit 2); the command cannot retrieve sources or judge whether a quote supports a claim.
+
+```sh
+task-evidence-files csv sources.csv quotes.csv
+```
+
+### Go library examples
+
 Use `id,text` and `source_id,quote` headers in that order, one CSV per table. Quoted newlines are allowed. Duplicate source IDs or malformed CSV stop the import. For CI pass claims, supply one log per call; missing counters aren't zeros. See the examples above or run both from your module:
 
 ```sh
