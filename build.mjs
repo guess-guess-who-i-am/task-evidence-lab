@@ -24,6 +24,9 @@ const documentPage=(title,relative,body,{lang='zh-CN',description,alternates='',
 await mkdir(path.join(root,'dist/guides'),{recursive:true});
 const examples=JSON.parse(source['examples.json']);
 const enCiPath=`guides/${CI_GUIDE_EN.slug}.html`;
+const comparisonPath='guides/compare-tap-counts-and-csv-quotes.html';
+const comparisonTitle='Check archived TAP counts and CSV quotations by source ID';
+const comparisonLink=link(path.basename(comparisonPath),'Compare tools and run both examples');
 const ciGuide=GUIDES.find(g=>g.slug==='code-test-records');
 const ciAlternates=[['en',enCiPath],['zh-CN',`guides/${ciGuide.slug}.html`]].map(([lang,relative])=>`<link rel="alternate" hreflang="${lang}" href="${BASE_URL+relative}">`).join('');
 const quoteGuide=GUIDES.find(guide=>guide.slug==='citation-support-records');
@@ -50,11 +53,12 @@ const tapCheck={
     'The job exited with 0 and reported three passes. The archive says # tests 3, # pass 2, # fail 0 and # skipped 1. A skip is not a pass. Calling tappass.Check(log, &exit, tappass.Counts{Tests: 3, Pass: 3, Fail: 0}) returns fail code.counts_mismatch.',
     'Supply one Node-style TAP log and use nil for an unknown exit code. Negative claims are rejected. A nonzero exit or explicit log failure takes priority. Even in a truncated summary, available root counts are compared; missing counts are not zeros. Agreement still returns needs_evidence and cannot prove the tests passed.']
 };
+const runExampleUrl=task=>`https://pkg.go.dev/${REPOSITORY.replace('https://','')}@v1.5.0/${task.pkg}#example-${task.example.replace(/^Example/,'')}`;
 function packageExample(task,lang){
   const [heading,input,result]=task[lang];
   const tag='v1.5.0';
   const sourceUrl=`${REPOSITORY}/blob/${tag}/${task.pkg}/${task.file}`;
-  const runUrl=`https://pkg.go.dev/${REPOSITORY.replace('https://','')}@${tag}/${task.pkg}#example-${task.example.replace(/^Example/,'')}`;
+  const runUrl=runExampleUrl(task);
   const label=`${lang==='zh'?'在线运行':'Run online:'} ${task.pkg} · ${task.example} (${tag})`;
   const sourceLabel=lang==='zh'?'查看源码':'View source';
   const setup=lang==='zh'?'本地运行：在空目录中使用 Go 1.22+，无需 Node.js。PASS 只表示示例输出符合预期。':'To run locally, use Go 1.22+ in an empty directory; no Node.js required. PASS means the example produced the expected output.';
@@ -106,7 +110,7 @@ for(const guide of GUIDES){
   await writeFile(path.join(root,'dist/guides',guide.slug+'.md'),markdown);
 }
 const {title,description,intro,steps,sources,cases}=QUOTE_GUIDE_EN;
-const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`;
+const englishNav=`<nav><a href="${quoteGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${comparisonLink}</nav>`;
 const goTag='v1.4.0';
 const goExample=name=>`<p>Run <code>Example${name}</code> in a fresh directory with Git and Go 1.22+. This native Go example needs no Node.js.</p>
 <pre><code>git clone --depth 1 --branch ${goTag} ${REPOSITORY}.git
@@ -174,7 +178,7 @@ ${goExample('CheckTAPPass')}
 <p>Use unindented summary counts. A top-level <code>not ok</code> counts against the claim even with a directive. This is not a general TAP parser. The older <code>ExampleEvaluate</code> (v1.3.0) checks a full JSON record and requires Node.js 22+.</p>`;
 await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,enCiPath,ciBody,{
   lang:'en',about:'CI test evidence',description:CI_GUIDE_EN.description,alternates:ciAlternates,
-  nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')}</nav>`
+  nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')} · ${comparisonLink}</nav>`
 }));
 const bookingBody=`<p>TaskEvidence Lab checks a two-column synthetic appointment export for repeated successful rows with the same slot ID. You do not need the original availability snapshot or timestamps. Data stays in your browser.</p>
 <p>${link('../index.html?lang=en#'+bookingGuide.exportAction.target,'Open the booking export checker')}.</p>
@@ -188,7 +192,44 @@ await writeFile(path.join(root,'dist',enBookingPath),documentPage(BOOKING_GUIDE_
   nav:`<nav><a href="${bookingGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>`
 }));
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
-const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath,enBookingPath];
+const comparisonBody=`<p>A parser can count TAP tests. A matching library can find similar text. Choose an evidence check when you already have a reported count or a stated source ID and need to check it against the supplied record.</p>
+<p>These are synthetic examples from TaskEvidence Lab’s Go release <code>v1.5.0</code>. Open each example and click <strong>Run Code</strong> to compare the console output with the result below.</p>
+<h2 id="tap">1. Compare CI’s reported passes with a saved TAP summary</h2>
+<p>A dashboard claims 3 tests and 3 passes, with 0 failures. The recorded exit code is 0. The archived Node-style TAP summary says:</p>
+<pre><code># tests 3
+# pass 2
+# fail 0
+# skipped 1</code></pre>
+<p>${link(runExampleUrl(tapCheck),'Run the TAP count example (Go v1.5.0)')}</p>
+<pre><code>fail code.counts_mismatch
+Claimed pass: 3; TAP # pass: 2.</code></pre>
+<p>The skipped test was counted as a pass in the dashboard. Agreement would remove that conflict, but it would not establish that the archive is complete or that the expected tests ran.</p>
+<ul><li>${link('https://pkg.go.dev/github.com/mpontillo/tap13@v1.0.2#Parse','mpontillo/tap13')} takes TAP lines and returns parsed test results. Use a parser when you need the test entries or plan. Keep the separate dashboard counts as a second input if you also need to reconcile them.</li>
+<li>${link('https://github.com/architect/tap-arc','Architect’s tap-arc')} parses TAP input and can fail if the TAP plan disagrees with the parsed assertion count. That is a check inside the log; the three reported dashboard passes in this example come from outside it.</li></ul>
+<h2 id="csv">2. Check whether each CSV quote occurs in its named source</h2>
+<p>The two inputs are separate CSV files. The first stores the source texts:</p>
+<pre><code>id,text
+a,Five tasks.
+b,Two tasks.</code></pre>
+<p>The second stores the quotations and their stated source IDs:</p>
+<pre><code>source_id,quote
+a,Five
+b,Five
+x,Five</code></pre>
+<p>${link(runExampleUrl(csvCheck),'Run the CSV quotation example (Go v1.5.0)')}</p>
+<pre><code>2 a needs_evidence citation.exact_match
+3 b fail citation.quote_mismatch
+4 x fail citation.unknown_evidence</code></pre>
+<p>The same words appear in source <code>a</code> but not in <code>b</code>; the check does not borrow text from another source. There is no source <code>x</code>. Line numbers include the header. An exact match still leaves the meaning of the quotation for a reviewer.</p>
+<ul><li>${link('https://pkg.go.dev/github.com/paul-mannino/go-fuzzywuzzy#PartialRatio','go-fuzzywuzzy’s PartialRatio')} takes two strings and returns a similarity score from 0 to 100. Use it to find near matches; the score alone does not resolve a source ID or verify literal occurrence there.</li>
+<li>${link('https://github.com/dedupeio/csvdedupe','csvdedupe and csvlink')} take tabular records and group duplicate rows or link records across tables. Use them for record identity. A record linkage does not answer whether a specific passage contains the quoted words.</li></ul>
+<p>Use ${link(path.basename(enCiPath),'the TAP guide')} or ${link(path.basename(enQuotePath),'the CSV guide')} to run locally or use your own files. The checks neither rerun CI nor retrieve source documents.</p>`;
+await writeFile(path.join(root,'dist',comparisonPath),documentPage(comparisonTitle,comparisonPath,comparisonBody,{
+  lang:'en',about:'Archived TAP count reconciliation and exact CSV quotation attribution',
+  description:'Run two Go examples and compare external CI count reconciliation with TAP parsing, and exact CSV quotation attribution with fuzzy matching or deduplication.',
+  nav:`<nav>${link(path.basename(enCiPath),'TAP guide')} · ${link(path.basename(enQuotePath),'CSV guide')}</nav>`
+}));
+const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath,enBookingPath,comparisonPath];
 await writeFile(path.join(root,'dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(p=>`<url><loc>${BASE_URL+p}</loc></url>`).join('')}</urlset>\n`);
 const publicManifest={
   name:'TaskEvidence Lab',

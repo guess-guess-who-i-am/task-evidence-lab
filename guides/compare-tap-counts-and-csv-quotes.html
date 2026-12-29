@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check archived TAP counts and CSV quotations by source ID | TaskEvidence Lab</title><meta name="description" content="Run two Go examples and compare external CI count reconciliation with TAP parsing, and exact CSV quotation attribution with fuzzy matching or deduplication."><meta name="application-version" content="1.2.0"><link rel="canonical" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/compare-tap-counts-and-csv-quotes.html"><meta name="robots" content="index,follow"><meta property="og:title" content="Check archived TAP counts and CSV quotations by source ID | TaskEvidence Lab"><meta property="og:type" content="article"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check archived TAP counts and CSV quotations by source ID","about":"Archived TAP count reconciliation and exact CSV quotation attribution","version":"1.2.0","url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/compare-tap-counts-and-csv-quotes.html","isPartOf":{"@type":"SoftwareApplication","name":"TaskEvidence Lab","version":"1.2.0","url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab"}}</script><style>body{max-width:900px;margin:auto;padding:24px;font:16px/1.7 system-ui,sans-serif;color:#18252e}nav{line-height:2}a{color:#126342}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f5;padding:16px}h1{line-height:1.3}</style></head><body><nav><a href="code-test-records-en.html">TAP guide</a> · <a href="citation-support-records-en.html">CSV guide</a></nav><main><h1>Check archived TAP counts and CSV quotations by source ID</h1><p>A parser can count TAP tests. A matching library can find similar text. Choose an evidence check when you already have a reported count or a stated source ID and need to check it against the supplied record.</p>
+<p>These are synthetic examples from TaskEvidence Lab’s Go release <code>v1.5.0</code>. Open each example and click <strong>Run Code</strong> to compare the console output with the result below.</p>
+<h2 id="tap">1. Compare CI’s reported passes with a saved TAP summary</h2>
+<p>A dashboard claims 3 tests and 3 passes, with 0 failures. The recorded exit code is 0. The archived Node-style TAP summary says:</p>
+<pre><code># tests 3
+# pass 2
+# fail 0
+# skipped 1</code></pre>
+<p><a href="https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#example-Check">Run the TAP count example (Go v1.5.0)</a></p>
+<pre><code>fail code.counts_mismatch
+Claimed pass: 3; TAP # pass: 2.</code></pre>
+<p>The skipped test was counted as a pass in the dashboard. Agreement would remove that conflict, but it would not establish that the archive is complete or that the expected tests ran.</p>
+<ul><li><a href="https://pkg.go.dev/github.com/mpontillo/tap13@v1.0.2#Parse">mpontillo/tap13</a> takes TAP lines and returns parsed test results. Use a parser when you need the test entries or plan. Keep the separate dashboard counts as a second input if you also need to reconcile them.</li>
+<li><a href="https://github.com/architect/tap-arc">Architect’s tap-arc</a> parses TAP input and can fail if the TAP plan disagrees with the parsed assertion count. That is a check inside the log; the three reported dashboard passes in this example come from outside it.</li></ul>
+<h2 id="csv">2. Check whether each CSV quote occurs in its named source</h2>
+<p>The two inputs are separate CSV files. The first stores the source texts:</p>
+<pre><code>id,text
+a,Five tasks.
+b,Two tasks.</code></pre>
+<p>The second stores the quotations and their stated source IDs:</p>
+<pre><code>source_id,quote
+a,Five
+b,Five
+x,Five</code></pre>
+<p><a href="https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#example-CheckCSV">Run the CSV quotation example (Go v1.5.0)</a></p>
+<pre><code>2 a needs_evidence citation.exact_match
+3 b fail citation.quote_mismatch
+4 x fail citation.unknown_evidence</code></pre>
+<p>The same words appear in source <code>a</code> but not in <code>b</code>; the check does not borrow text from another source. There is no source <code>x</code>. Line numbers include the header. An exact match still leaves the meaning of the quotation for a reviewer.</p>
+<ul><li><a href="https://pkg.go.dev/github.com/paul-mannino/go-fuzzywuzzy#PartialRatio">go-fuzzywuzzy’s PartialRatio</a> takes two strings and returns a similarity score from 0 to 100. Use it to find near matches; the score alone does not resolve a source ID or verify literal occurrence there.</li>
+<li><a href="https://github.com/dedupeio/csvdedupe">csvdedupe and csvlink</a> take tabular records and group duplicate rows or link records across tables. Use them for record identity. A record linkage does not answer whether a specific passage contains the quoted words.</li></ul>
+<p>Use <a href="code-test-records-en.html">the TAP guide</a> or <a href="citation-support-records-en.html">the CSV guide</a> to run locally or use your own files. The checks neither rerun CI nor retrieve source documents.</p></main><footer>TaskEvidence Lab · Version 1.2.0</footer></body></html>
