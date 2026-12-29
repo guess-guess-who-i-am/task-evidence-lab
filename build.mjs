@@ -200,6 +200,22 @@ await writeFile(path.join(root,'dist',enBookingPath),documentPage(BOOKING_GUIDE_
 }));
 await writeFile(path.join(root,'dist/readme.html'),documentPage('README · 使用与复算','readme.html',readmeBody));
 const comparisonBody=`<p>A parser can count TAP tests. A matching library can find similar text. Choose an evidence check when you already have a reported count or a stated source ID and need to check it against the supplied record.</p>
+<section aria-labelledby="original-files">
+<h2 id="original-files">Use your own TAP or CSV files with TaskEvidence Lab (v1.6.0)</h2>
+<p>Install <code>task-evidence-files</code> with Go 1.22 or later. The installed command reads files locally without Node.js or an internet connection.</p>
+<pre><code>go install github.com/guess-guess-who-i-am/task-evidence-lab/cmd/task-evidence-files@v1.6.0</code></pre>
+<p>Put Go’s binary directory (<code>GOBIN</code>, or <code>$(go env GOPATH)/bin</code> if unset) on your <code>PATH</code>. Run the commands from the directory with your files, or substitute their paths. See the ${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.6.0/cmd/task-evidence-files','Go command documentation (v1.6.0)')}.</p>
+<h3>Reconcile reported CI counts with archived TAP</h3>
+<p>Use one saved Node-style TAP report with root summary counts. Enter the dashboard’s reported tests, passes and failures explicitly, including zeros. Omit <code>-exit</code> if the recorded job exit code is unknown.</p>
+<pre><code>task-evidence-files tap -tests 7 -pass 8 -fail 0 -exit 0 report.tap</code></pre>
+<p>If the archive reports 7 passes, this returns <code>fail</code> / <code>code.counts_mismatch</code> and exits 3. A skipped test is not a pass. Agreement does not prove the expected tests ran; the command neither reruns CI nor authenticates the log.</p>
+<h3>Check literal quotations against their cited sources</h3>
+<p>Pass a source CSV with header <code>id,text</code> and a quotation CSV with header <code>source_id,quote</code>. Use unique source IDs and keep the headers in this order.</p>
+<pre><code>task-evidence-files csv sources.csv quotes.csv</code></pre>
+<p>The JSON reports each quotation’s starting line and source ID. For the CSV rows below, the results are <code>citation.exact_match</code>, <code>citation.quote_mismatch</code> and <code>citation.unknown_evidence</code>; the batch exits 3. An exact match only confirms literal text in the cited excerpt: the command cannot retrieve sources or judge whether the words support the claim.</p>
+<p>Both commands write JSON results. Exit 2 means more evidence or review is needed, 3 means a failed check, and 4 means rejected input. Usage and file errors exit 1. Neither check certifies a pass.</p>
+</section>
+<h2>Try the fixed online examples</h2>
 <p>These are synthetic examples from TaskEvidence Lab’s Go release <code>v1.5.0</code>. Open each example and click <strong>Run Code</strong> to compare the console output with the result below.</p>
 <h2 id="tap">1. Compare CI’s reported passes with a saved TAP summary</h2>
 <p>A dashboard claims 3 tests and 3 passes, with 0 failures. The recorded exit code is 0. The archived Node-style TAP summary says:</p>
