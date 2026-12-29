@@ -34,8 +34,8 @@ Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0` (
 
 | If you have… | Call | Result and limits |
 |---|---|---|
-| A CI pass claim with reported counts, exit code and an archived Node-style TAP summary | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#Check) ([example](tappass/check_test.go)) | Compares tests, pass and fail counts. Reporting a skipped test as a pass can produce `code.counts_mismatch` even at exit zero. It never certifies a pass. |
-| Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#CheckCSV) ([example](quotecheck/csv_test.go)) | Reports each quotation’s starting line, source ID and exact-match verdict. A phrase found only in another source is a mismatch. This is not a semantic check. |
+| A CI pass claim with reported counts, exit code and an archived Node-style TAP summary | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#Check) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#example-Check)) | Compares tests, pass and fail counts. Claiming 3 passes when TAP shows 2 passes and 1 skip returns `code.counts_mismatch` even at exit zero. It never certifies a pass. |
+| Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#CheckCSV) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#example-CheckCSV)) | Reports each quotation’s starting line, source ID and exact-match verdict. On line 3, `b,Five` fails with `citation.quote_mismatch`: only source `a` contains `Five`. This is not a semantic check. |
 
 Use `id,text` and `source_id,quote` headers in that order, one CSV per table. Quoted newlines are allowed. Duplicate source IDs or malformed CSV stop the import. For CI pass claims, supply one log per call; missing counters aren't zeros. See the examples above or run both from your module:
 
