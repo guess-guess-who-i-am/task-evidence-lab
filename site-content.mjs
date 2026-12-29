@@ -52,8 +52,8 @@ export const GUIDES = [
   },
   {
     slug: 'citation-support-records', title: '科研 Agent 文献引用证据核验：证据 ID、精确引文与人工标签',
-    articleTitle: '按来源 ID 查错引：网页手填或用 Go 比对两份 CSV',
-    description: '在网页填来源 ID，粘贴原文和引文，逐字核对。已有来源表和引文表？用 Go 直接读取两份 CSV，按行定位来源不存在或引文与所引原文不符的记录。逐字匹配不代表原文支持论点。',
+    articleTitle: '按来源 ID 查错引：在浏览器或 Go 核对两份 CSV',
+    description: '选择来源和引文两份 CSV，在浏览器本地按来源 ID 逐字核对，按行定位未知来源和错引。也可粘贴文本或用 Go 读取 CSV。逐字匹配不代表原文支持论点。',
     batchAction: {anchor: 'quote-batch-check', target: 'batch-quote', label: '按来源 ID 批量核对引文'},
     action: {anchor: 'exact-quote-check', target: 'single-quote', label: '直接核对一段引文'},
     english: 'Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.',
@@ -78,9 +78,9 @@ export const GUIDES = [
 
 export const QUOTE_GUIDE_EN = {
   slug: 'citation-support-records-en',
-  title: 'Check quotes by source ID: browser form or CSV in Go',
-  description: 'Paste excerpts and quotes into the browser form, or use Go to compare two CSV files and find lines with unknown source IDs or quotes missing from the cited text.',
-  intro: 'Enter source IDs and paste excerpts and quotations in the browser form. For two CSV files, use Go to read the sources and quotations directly. It reports the line of each unknown ID or quotation that does not appear verbatim in the cited source.',
+  title: 'Check quotes by source ID from two CSV files',
+  description: 'Choose your source and quotation CSV files in the browser. Find unknown IDs and quotations missing from the cited text without uploading either file.',
+  intro: 'Choose two CSV files in your browser to locate unknown IDs and quotations that do not appear verbatim in the cited source. You can also paste text into the form or use the Go package.',
   steps: [
     'Under Source excerpts, enter a unique Source ID and the full Source text for each excerpt. Click Add source for each additional excerpt.',
     'Under Quotations to check, fill Cited source ID and Quotation text for each quotation. Use the ID printed in the report. Paste the text exactly, without adding quotation marks unless they are part of the excerpt. Click Add quotation for each additional row.',

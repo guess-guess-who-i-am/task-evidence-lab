@@ -1,6 +1,6 @@
-# 按来源 ID 查错引：网页手填或用 Go 比对两份 CSV
+# 按来源 ID 查错引：在浏览器或 Go 核对两份 CSV
 
-在网页填来源 ID，粘贴原文和引文，逐字核对。已有来源表和引文表？用 Go 直接读取两份 CSV，按行定位来源不存在或引文与所引原文不符的记录。逐字匹配不代表原文支持论点。
+选择来源和引文两份 CSV，在浏览器本地按来源 ID 逐字核对，按行定位未知来源和错引。也可粘贴文本或用 Go 读取 CSV。逐字匹配不代表原文支持论点。
 
 Batch-check quotes against the supplied source passages by ID in a ready-to-use browser form, without JSON or uploading the text. The tool flags missing source IDs, unknown IDs and quotes that do not appear verbatim in the cited passage, even if the quote appears in another passage. Matching is case- and whitespace-sensitive and does not establish semantic support. A single-quote form is also available.
 
@@ -11,6 +11,8 @@ Batch-check quotes against the supplied source passages by ID in a ready-to-use 
 [按来源 ID 批量核对引文](https://guess-guess-who-i-am.github.io/task-evidence-lab/#batch-quote)
 
 [直接核对一段引文](https://guess-guess-who-i-am.github.io/task-evidence-lab/#single-quote)
+
+[在浏览器选择两份 CSV](https://guess-guess-who-i-am.github.io/task-evidence-lab/index.html#batch-quote)。来源表用 `id,text`，引文表用 `source_id,quote`；各最多 100 行记录。文件不上传，逐字匹配仍须人工查看上下文。
 
 ## 用 Go 比对两份 CSV，定位错引行
 

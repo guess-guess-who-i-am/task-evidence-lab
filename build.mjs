@@ -7,7 +7,8 @@ import {evaluate} from './core.mjs';
 import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES, QUOTE_GUIDE_EN, CI_GUIDE_EN, BOOKING_GUIDE_EN} from './site-content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const names=['core.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
-names.push('batch.json','package.json');
+const csvAssets=['vendor/csv-parse-6.1.0.mjs','vendor/csv-parse-6.1.0.LICENSE'];
+names.push('batch.json','package.json',...csvAssets);
 const source=Object.fromEntries(await Promise.all(names.map(async name=>[name,await readFile(path.join(root,name),'utf8')])));
 const encode=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const core=source['core.mjs'].replace(/\bexport\s+(?=(?:const|function)\b)/g,'');
@@ -17,6 +18,8 @@ const html=source['page.html'].replaceAll('{{VERSION}}',VERSION).replaceAll('{{S
 new vm.Script(html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]);
 await mkdir(path.join(root,'dist'),{recursive:true});
 await writeFile(path.join(root,'dist/index.html'),html);
+await mkdir(path.join(root,'dist/vendor'),{recursive:true});
+await Promise.all(csvAssets.map(name=>writeFile(path.join(root,'dist',name),source[name])));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const link=(url,label)=>`<a href="${esc(url)}">${esc(label)}</a>`;
 const navigation=`<nav>${link(BASE_URL,'运行工具')} · ${link(BASE_URL+'readme.html','使用说明')} · ${GUIDES.map(g=>link(BASE_URL+'guides/'+g.slug+'.html',g.title)).join(' · ')} · ${link(REPOSITORY,'公开仓库')} · ${link(BASE_URL+'sitemap.xml','网站地图')}</nav>`;
@@ -86,7 +89,9 @@ for(const guide of GUIDES){
   }
   if(task){
     const example=packageExample(task,'zh');
-    body=`<p>${esc(guide.description)}</p><p>${link('#'+task.pkg,localized?'Go 示例：比对两份 CSV':'Go 示例：核对 TAP 计数')}</p>`+actions+body;
+    const browserCsv = localized ? `<p>${link('../index.html#batch-quote','在浏览器选择两份 CSV')}。来源表用 <code>id,text</code>，引文表用 <code>source_id,quote</code>；各最多 100 行记录。文件不上传，结果按引文起始行定位，逐字匹配仍须人工查看上下文。</p>` : '';
+    if(localized) markdown+=`\n[在浏览器选择两份 CSV](${BASE_URL}index.html#batch-quote)。来源表用 \`id,text\`，引文表用 \`source_id,quote\`；各最多 100 行记录。文件不上传，逐字匹配仍须人工查看上下文。\n`;
+    body=`<p>${esc(guide.description)}</p>${browserCsv}<p>${link('#'+task.pkg,localized?'Go 示例：比对两份 CSV':'Go 示例：核对 TAP 计数')}</p>`+actions+body;
     body+=example.html;
     markdown+=example.markdown;
   }else body+=actions;
@@ -119,9 +124,11 @@ go test -run '^Example${name}$' -v .</code></pre>
 <p>${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@'+goTag+'#'+name,'Go reference: '+name)} · ${link(REPOSITORY+'/tree/'+goTag,'Source at '+goTag)}</p>`;
 const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
 const englishBody=`<p>${esc(intro)}</p>
-<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the batch quotation checker')} · <a href="#quotecheck">Compare two CSV files in Go</a> · <a href="#go">Check quotations in a Go map</a></p>
+<p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the browser CSV checker')} · <a href="#quotecheck">Compare two CSV files in Go</a> · <a href="#go">Check quotations in a Go map</a></p>
 <p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
-<h2>How to check a batch</h2>
+<h2>Check two CSV files in your browser</h2>
+<p>Open the browser checker and choose a UTF-8 source file with header <code>id,text</code> and a UTF-8 quotation file with header <code>source_id,quote</code>, up to 100 records each. Click <strong>Check CSV files</strong>. Files stay on your device. Results give the starting physical line in the quotation file; a match still needs human review of the context.</p>
+<h2>How to paste a batch</h2>
 <p>Paste plain text into the form. No script to write, JSON file to prepare or paper to look up. The form processes the inputs locally in your browser and does not upload them.</p>
 <ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
 <h2>Try three results with two synthetic excerpts</h2>

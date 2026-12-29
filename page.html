@@ -63,6 +63,15 @@ html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en,.booking-en) main >
 <h1 id="quote-batch-brand" hidden>TaskEvidence Lab</h1>
 <h2 id="quote-batch-title" data-en="Batch check quotations by source ID">按来源 ID 批量核对引文</h2>
 <p data-en="Enter each excerpt once and give each quotation the source ID it actually cites. The check is case-sensitive, preserves whitespace, and searches only the cited excerpt. Your text stays in this browser; it is never uploaded.">每段原文填一次。每条引文填它实际标注的来源 ID。大小写和空白均参与逐字比较；只在所指原文里查找。输入在浏览器本地处理。</p>
+<form id="quote-csv-form" autocomplete="off">
+<fieldset><legend data-en="Check two CSV files">核对两份 CSV 文件</legend>
+<p data-en="UTF-8, 1–100 records and up to 4 MiB per file. Files stay on your device. The result shows the starting line of each quotation. A verbatim match still needs human review of the context.">每份文件须为 UTF-8，包含 1–100 条记录且不超过 4 MiB。文件不上传。结果标出每条引文的起始行；逐字匹配仍须人工查看上下文。</p>
+<label><span data-en="Sources CSV (id,text)">来源 CSV（id,text）</span> <input id="quote-csv-sources" type="file" accept=".csv,text/csv" required></label>
+<label><span data-en="Quotations CSV (source_id,quote)">引文 CSV（source_id,quote）</span> <input id="quote-csv-claims" type="file" accept=".csv,text/csv" required></label>
+<button id="quote-csv-run" type="submit" class="primary" disabled data-en="Check CSV files">核对 CSV 文件</button>
+</fieldset>
+</form>
+<h3 data-en="Or paste excerpts and quotations">或粘贴原文与引文</h3>
 <form id="quote-batch-form" autocomplete="off">
 <div class="workspace">
 <div><h3 data-en="Source excerpts">原文片段</h3><div id="quote-batch-sources">
@@ -249,14 +258,8 @@ for (const [buttonId,groupId,label] of [['quote-batch-add-source','quote-batch-s
   };
   button.disabled = false;
 }
-$('quote-batch-form').onsubmit = event => {
-  event.preventDefault();
-  const rows = group => Array.from($(group).children, (row,i) => {
-    const [id,text] = Array.from(row.querySelectorAll('input,textarea'), field => field.value);
-    return {number:i + 1,id,text};
-  }).filter(({id,text}) => id !== '' || text !== '');
-  const evidence = rows('quote-batch-sources').map(({id,text}) => ({...(id.trim() && {id}),...(text.trim() && {text})}));
-  const quotes = rows('quote-batch-claims');
+function checkQuoteBatch(sources, quotes) {
+  const evidence = sources.map(({id,text}) => ({...(id.trim() && {id}),...(text.trim() && {text})}));
   const claims = quotes.map(({number,id,text}) => ({id:`quote-${number}`,...(id.trim() && {evidenceId:id}),...(text.trim() && {quote:text})}));
   const input = {schemaVersion:1,kind:'citation',synthetic:false,record:{evidence,claims}};
   $('input').value = JSON.stringify(input,null,2);
@@ -285,8 +288,60 @@ $('quote-batch-form').onsubmit = event => {
     quoteBatchResult.append(list);
   }
   quoteBatchResult.focus();
+}
+$('quote-batch-form').onsubmit = event => {
+  event.preventDefault();
+  const rows = group => Array.from($(group).children, (row,i) => {
+    const [id,text] = Array.from(row.querySelectorAll('input,textarea'), field => field.value);
+    return {number:i + 1,id,text};
+  }).filter(({id,text}) => id !== '' || text !== '');
+  checkQuoteBatch(rows('quote-batch-sources'), rows('quote-batch-claims'));
 };
 $('quote-batch-run').disabled = false;
+if (selectedId === 'batch-quote') {
+  const csvForm = $('quote-csv-form'), csvRun = $('quote-csv-run');
+  const labels = quoteBatchEnglish ? ['Sources CSV','Quotations CSV'] : ['来源 CSV','引文 CSV'];
+  const error = detail => {
+    quoteBatchResult.textContent = (quoteBatchEnglish ? 'Could not read the CSV files: ' : '无法读取 CSV 文件：') + detail;
+    quoteBatchResult.focus();
+  };
+  csvForm.oninput = clearQuoteBatchResult;
+  import('./vendor/csv-parse-6.1.0.mjs').then(({parse}) => {
+    async function readTable(file, [first, second], label) {
+      try {
+        if (file.size > 4 * 1024 * 1024) throw Error('> 4 MiB');
+        const csv = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).replaceAll('\r\n','\n');
+        const [header,...rows] = parse(csv,{info:true,raw:true,skip_empty_lines:true,record_delimiter:'\n',to:102});
+        if (header?.record.length !== 2 || header.record[0] !== first || header.record[1] !== second) {
+          throw Error((quoteBatchEnglish ? 'expected header ' : '应使用表头 ') + `${first},${second}`);
+        }
+        if (!rows.length || rows.length > 100) throw Error(quoteBatchEnglish ? 'expected 1–100 records' : '应包含 1–100 条记录');
+        return rows.map(({record:[id,text], info, raw}) => ({
+          id, text, number: info.lines - (raw.replace(/^\n+|\n$/g,'').match(/\n/g)?.length ?? 0),
+        }));
+      } catch (cause) { throw Error(`${label}: ${cause.message}`); }
+    }
+    csvForm.onsubmit = async event => {
+      event.preventDefault();
+      clearQuoteBatchResult();
+      const fields = Array.from(csvForm.querySelectorAll('input'));
+      csvRun.disabled = true;
+      fields.forEach(field => { field.disabled = true; });
+      try {
+        const [sources, quotes] = await Promise.all([
+          readTable(fields[0].files[0], ['id','text'], labels[0]),
+          readTable(fields[1].files[0], ['source_id','quote'], labels[1]),
+        ]);
+        checkQuoteBatch(sources, quotes);
+      } catch (cause) { error(cause.message); }
+      finally {
+        fields.forEach(field => { field.disabled = false; });
+        csvRun.disabled = false;
+      }
+    };
+    csvRun.disabled = false;
+  }).catch(() => error(quoteBatchEnglish ? 'reload the page to load the CSV reader.' : '请重新加载页面以打开 CSV 读取器。'));
+}
 const bookingResult = $('booking-result');
 $('booking-form').oninput = () => { bookingResult.textContent = ''; };
 $('booking-form').onsubmit = event => {
