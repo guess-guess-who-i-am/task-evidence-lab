@@ -9,6 +9,7 @@
   "files": [
     "core.mjs",
     "cli.mjs",
+    "tap.mjs",
     "schema.md",
     "examples.json",
     "LICENSE",

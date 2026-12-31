@@ -6,7 +6,7 @@
 
 ## Check saved files locally
 
-- [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. No rerun required; agreement does not prove execution.
+- [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. Or use Node.js 22+ from this checkout: `node cli.mjs --tap report.tap --pass 3`. No rerun required; agreement does not prove execution.
 - [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files from Python with the Go CLI](guides/python-csv-quote-check.md).
 
 ## Local MCP server: check quotes against sources and verify saved test reports

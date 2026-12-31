@@ -6,12 +6,12 @@ import {VERSION} from './core.mjs';
 import {evaluate} from './core.mjs';
 import {SITE_REVISION, BASE_URL, REPOSITORY, SITE_SCOPE, GUIDES, QUOTE_GUIDE_EN, CI_GUIDE_EN, BOOKING_GUIDE_EN} from './site-content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
-const names=['core.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
+const names=['core.mjs','tap.mjs','cli.mjs','examples.json','schema.md','test.mjs','build.mjs','page.html','README.md','LICENSE','site-content.mjs'];
 const csvAssets=['vendor/csv-parse-6.1.0.mjs','vendor/csv-parse-6.1.0.LICENSE'];
 names.push('batch.json','package.json',...csvAssets);
 const source=Object.fromEntries(await Promise.all(names.map(async name=>[name,await readFile(path.join(root,name),'utf8')])));
 const encode=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-const core=source['core.mjs'].replace(/\bexport\s+(?=(?:const|function)\b)/g,'');
+const core=(source['core.mjs']+'\n'+source['tap.mjs'].replace(/^import .* from '\.\/core\.mjs';$/m,'')).replace(/\bexport\s+(?=(?:const|function)\b)/g,'');
 const replacements={VERSION,CORE:core,EXAMPLES:encode(JSON.parse(source['examples.json'])),BUNDLE:encode(source),SCHEMA:encode(source['schema.md'])};
 // A single pass prevents matching placeholders inside the embedded source bundle.
 const html=source['page.html'].replaceAll('{{VERSION}}',VERSION).replaceAll('{{SITE_REVISION}}',SITE_REVISION).replace(/\/\*(CORE|EXAMPLES|BUNDLE|SCHEMA)\*\//g,(_,key)=>replacements[key]);
