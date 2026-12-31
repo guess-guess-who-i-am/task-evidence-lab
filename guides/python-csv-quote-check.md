@@ -1,13 +1,12 @@
 # Verify quotations against their cited sources in two CSV files with Python
 
-TaskEvidence Lab checks whether each quote appears verbatim in **the source ID it cites**. It runs locally, using the same Go command as the file checker. No third-party Python runtime dependencies. It cannot retrieve sources, validate their authenticity or tell whether the quote supports a claim.
+TaskEvidence Lab checks whether each quote appears verbatim in **the source ID it cites**. The Python CLI and `check_csv` use only the Python 3.9+ standard library. No Go executable, pandas or network access is required for verification. It cannot retrieve sources, validate their authenticity or tell whether the quote supports a claim.
 
-Install from GitHub in a fresh environment (Python 3.9+, Git and Go 1.22+; macOS/Linux). The Python module calls `task-evidence-files` on `PATH`. Install both into the same environment:
+With a checkout, run `python3 task_evidence_csv.py examples/sources.csv examples/quotes.csv` directly. To use the module outside the checkout, install it from GitHub (Git and pip; macOS/Linux):
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-GOBIN="$VIRTUAL_ENV/bin" go install github.com/guess-guess-who-i-am/task-evidence-lab/cmd/task-evidence-files@v1.6.0
 python -m pip install git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git
 ```
 
@@ -48,6 +47,6 @@ for row in check_csv("sources.csv", "quotes.csv"):
     print(row["Line"], row["SourceID"], check["Status"], check["Message"])
 ```
 
-The example deliberately exits **3** (failure) with JSON. Exact matches alone exit **2** (`needs_evidence`). A rejected row such as a blank quote exits **4** with JSON. Invalid CSV, duplicate source IDs or no quotation rows exit **4** with no report (`ValueError` in Python). Missing files or command exit **1** (`OSError`).
+The example deliberately exits **3** (failure) with JSON. Exact matches alone exit **2** (`needs_evidence`). A rejected row such as a blank quote exits **4** with JSON. Invalid CSV, duplicate source IDs or no quotation rows exit **4** with no report (`ValueError` in Python). Unreadable or missing files exit **1** (`OSError`).
 
-中文：按引文表的来源 ID 逐字核引，输出起始行号和原因。示例中第 2 行命中仍需人工复核，第 3 行错引其他来源，第 4 行来源不存在。全程离线核对，不判断论断是否成立。
+中文：只需 Python 3.9+ 标准库。按引文表的来源 ID 逐字核引，输出起始行号和原因。示例中第 2 行命中仍需人工复核，第 3 行错引其他来源，第 4 行来源不存在。全程离线核对，不判断论断是否成立。

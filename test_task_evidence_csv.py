@@ -1,7 +1,8 @@
-"""Run from the repo root with task-evidence-files on PATH: python3 -m unittest."""
+"""Run from the repo root with python3 -m unittest. Go parity is optional."""
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,13 +13,14 @@ from task_evidence_csv import check_csv
 
 class QuoteTest(unittest.TestCase):
     def compare(self, sources, quotes, exit_code):
-        go = subprocess.run(["task-evidence-files", "csv", sources, quotes], capture_output=True)
         py = subprocess.run([sys.executable, "task_evidence_csv.py", sources, quotes], capture_output=True)
-        self.assertEqual((py.returncode, py.stdout, py.stderr), (go.returncode, go.stdout, go.stderr))
+        if shutil.which("task-evidence-files"):
+            go = subprocess.run(["task-evidence-files", "csv", sources, quotes], capture_output=True)
+            self.assertEqual((py.returncode, py.stdout, py.stderr), (go.returncode, go.stdout, go.stderr))
         self.assertEqual(py.returncode, exit_code)
         if py.stdout:
             rows = check_csv(sources, quotes)
-            self.assertEqual(rows, json.loads(go.stdout))
+            self.assertEqual(rows, json.loads(py.stdout))
             return [(r["Line"], r["SourceID"], r["Check"]["Status"], r["Check"]["Code"]) for r in rows]
         self.assertTrue(py.stderr)
         with self.assertRaises(ValueError if exit_code == 4 else OSError):
@@ -49,3 +51,31 @@ class QuoteTest(unittest.TestCase):
             self.assertIsNone(self.compare(s, q, 4))
             s.unlink()
             self.assertIsNone(self.compare(s, q, 1))
+
+    def test_blank_fields_and_literal_comparison(self):
+        with tempfile.TemporaryDirectory() as folder:
+            s, q = Path(folder, 's'), Path(folder, 'q')
+            s.write_bytes('id,text\na,Café\nb, \n'.encode())
+            q.write_bytes('source_id,quote\n,\nx,\ufeff\nb,x\na,café\na,Cafe\u0301\na, Caf\na,Caf\n'.encode())
+            self.assertEqual([row[-1] for row in self.compare(s, q, 4)], [
+                'record.claims[0].evidenceId.invalid', 'record.claims[0].quote.invalid',
+                'record.evidence[0].text.invalid', 'citation.quote_mismatch',
+                'citation.quote_mismatch', 'citation.quote_mismatch', 'citation.exact_match'])
+
+    def test_invalid_tables_discard_previous_rows(self):
+        with tempfile.TemporaryDirectory() as folder:
+            s, q = Path(folder, 's'), Path(folder, 'q')
+            s.write_bytes(b'id,text\na,ok\n')
+            for data, message in [('', 'missing header'), ('quote,source_id', 'expected header'),
+                                  ('source_id,quote\n\n', 'no quotation rows'),
+                                  ('source_id,quote\na,ok\na', 'line 3: wrong number'),
+                                  ('source_id,quote\na,ok\na,b"c', 'line 3, column 4: bare'),
+                                  ('source_id,quote\na,"ok\nx', 'line 3, column 2: extraneous')]:
+                with self.subTest(data=data):
+                    q.write_bytes(data.encode())
+                    self.assertIsNone(self.compare(s, q, 4))
+                    with self.assertRaisesRegex(ValueError, message):
+                        check_csv(s, q)
+            s.write_bytes(b'\nid,text\na,"x\ny"\n\na,z\n')
+            with self.assertRaisesRegex(ValueError, 'sources: line 6: duplicate source ID "a"'):
+                check_csv(s, q)

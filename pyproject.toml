@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "task-evidence-csv"
-version = "0.1.0"
-description = "TaskEvidence Lab: check CSV quotations by source ID using task-evidence-files on PATH"
+version = "0.2.0"
+description = "TaskEvidence Lab: verify exact CSV quotations by source ID offline with the Python standard library"
 requires-python = ">=3.9"
 license = "MIT"
 

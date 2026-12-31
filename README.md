@@ -7,11 +7,11 @@
 ## Check saved files locally
 
 - [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. Or use Node.js 22+ from this checkout: `node cli.mjs --tap report.tap --pass 3`. No rerun required; agreement does not prove execution.
-- [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files from Python with the Go CLI](guides/python-csv-quote-check.md).
+- [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files with Python alone](guides/python-csv-quote-check.md).
 
 ### Python: verify quotations in two CSV files by source ID
 
-From this checkout with Python 3.9+ and `task-evidence-files` on PATH ([Go installation and Python setup](guides/python-csv-quote-check.md)):
+Check exact quotations against their cited excerpts offline with the Python 3.9+ standard library. No Go installation or third-party packages needed. Run from this checkout or [install with pip and use `check_csv` in a script](guides/python-csv-quote-check.md):
 
 ```sh
 python3 -m task_evidence_csv examples/sources.csv examples/quotes.csv
