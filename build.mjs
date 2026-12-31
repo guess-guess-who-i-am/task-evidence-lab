@@ -190,9 +190,12 @@ await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,e
 const bookingBody=`<p>TaskEvidence Lab checks a two-column synthetic appointment export for repeated successful rows with the same slot ID. You do not need the original availability snapshot or timestamps. Data stays in your browser.</p>
 <p>${link('../index.html?lang=en#'+bookingGuide.exportAction.target,'Open the booking export checker')}.</p>
 <h2>Check a CSV or spreadsheet export</h2><ol><li>Paste two columns, slot ID and status, as CSV or tab-separated text. Keep one appointment per line. The optional header can be <code>slot_id,status</code>.</li><li>Confirm the records are synthetic and contain no real patient data.</li><li>Click Check booking export. The checker lists duplicate slot IDs and the lines that were recorded as successful.</li></ol>
-<h2>Try two confirmations for the same slot</h2><pre>slot_id,status
-slot-demo,confirmed
-slot-demo,confirmed</pre><p>The report flags lines 2 and 3. Change one status to <code>failed</code> and the duplicate disappears. Change it to <code>pending</code> and that line needs more evidence.</p>
+<h2>Which slot was confirmed twice?</h2><pre>slot_id,status
+slot-A,confirmed
+slot-B,failed
+slot-B,confirmed
+slot-A,confirmed</pre><p>Only <code>slot-A</code> has two confirmations (lines 2 and 5, counting the header). The first attempt for <code>slot-B</code> failed, so only the retry counts.</p>
+<p>Remove line 5 and run the check again: each slot has one confirmation, so there is no duplicate. If you change line 5 to <code>slot-A,pending</code> instead, the checker asks for more evidence on that line.</p>
 <h2>What the result means</h2><p>Statuses such as <code>confirmed</code>, <code>booked</code>, <code>success</code> and <code>succeeded</code> count as success. <code>failed</code> and <code>failure</code> do not count. Unrecognized or missing statuses are reported separately.</p><p>This comparison checks exact slot IDs as recorded. It does not match overlapping time ranges with different IDs, make appointments, check real inventory or verify which calls ran. It is for synthetic records only.</p>`;
 await writeFile(path.join(root,'dist',enBookingPath),documentPage(BOOKING_GUIDE_EN.title,enBookingPath,bookingBody,{
   lang:'en',about:'Duplicate confirmations in synthetic appointment exports',description:BOOKING_GUIDE_EN.description,alternates:bookingAlternates,
