@@ -122,10 +122,13 @@ const goExample=name=>`<p>Run <code>Example${name}</code> in a fresh directory w
 cd task-evidence-lab
 go test -run '^Example${name}$' -v .</code></pre>
 <p>${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@'+goTag+'#'+name,'Go reference: '+name)} · ${link(REPOSITORY+'/tree/'+goTag,'Source at '+goTag)}</p>`;
-const mcpSetup=REPOSITORY+'/blob/mcp-v1.0.0/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
+const mcpVersion='1.0.1';
+const mcpTag='mcp-v'+mcpVersion;
+const mcpSetup=REPOSITORY+'/blob/'+mcpTag+'/README.md#local-mcp-server-check-quotes-against-sources-and-verify-saved-test-reports';
+const mcpInstall=`${link(REPOSITORY+'/releases/download/'+mcpTag+'/task-evidence-lab.mcpb','Download TaskEvidence Lab (MCPB '+mcpVersion+')')} and open it in an MCPB client, or ${link(mcpSetup,'configure local stdio with Node.js 22+')}.`;
 const englishBody=`<p>${esc(intro)}</p>
 <p>${link('../index.html?lang=en#'+quoteGuide.batchAction.target,'Open the browser CSV checker')} · <a href="#quotecheck">Compare two CSV files in Go</a> · <a href="#go">Check quotations in a Go map</a></p>
-<p>${link(mcpSetup,'Local MCP setup and verify_quotes example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass <code>sources</code> (unique IDs and text) and <code>quotes</code> (source IDs and quotations), 1–100 each. The tool checks exact text in the cited source, not whether it supports a claim.</p>
+<p><a href="#mcp">Check quotations by source ID with a local MCP server</a></p>
 <h2>Check two CSV files in your browser</h2>
 <p>Open the browser checker and choose a UTF-8 source file with header <code>id,text</code> and a UTF-8 quotation file with header <code>source_id,quote</code>, up to 100 records each. Click <strong>Check CSV files</strong>. Files stay on your device. Results give the starting physical line in the quotation file; a match still needs human review of the context.</p>
 <h2>How to paste a batch</h2>
@@ -146,6 +149,10 @@ const englishBody=`<p>${esc(intro)}</p>
 <li><code>needs_evidence</code>: omit <code>reviewer</code> or <code>supportLabel</code>, or set the label to <code>uncertain</code>.</li>
 <li><code>fail</code>: set the label to <code>unsupported</code>, even though the quote matches.</li></ul>
 <p>Start each edit from the original sample. A pass means the supplied record meets the record rules. The tool does not verify the reviewer’s identity or decide whether the passage supports the claim.</p>
+<h2 id="mcp">Verify quotations by source ID with local MCP</h2>
+<p>${mcpInstall} Call <code>verify_quotes</code> with 1–100 sources (unique IDs) and 1–100 quotations:</p>
+<pre><code>{"sources":[{"id":"A","text":"Five tasks."},{"id":"B","text":"Two tasks."}],"quotes":[{"sourceId":"A","quote":"Five"},{"sourceId":"B","quote":"Five"},{"sourceId":"Z","quote":"Five"}]}</code></pre>
+<p>Only A contains “Five” (<code>citation.exact_match</code>). B exists but lacks the word (<code>citation.quote_mismatch</code>); Z is absent (<code>citation.unknown_evidence</code>). The batch returns <code>fail</code>. Exact text in the cited source does not establish support for a claim.</p>
 ${packageExample(csvCheck,'en').html}
 <h2 id="go">Check quotations by source ID in Go</h2>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
@@ -172,13 +179,17 @@ await writeFile(path.join(root,"dist/README.md"),source["README.md"]);
 const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。这是轻量记录规则检查器，无第三方背书。</p><p>浏览器主页选择合成样例或粘贴 JSON，点击检查。所有输入在浏览器本地处理。Node.js 22+ 可运行 <code>node cli.mjs input.json</code>；源码与浏览器共用同一核心。</p><h2>三类具体用途</h2><ul>${GUIDES.map(g=>`<li>${link(BASE_URL+'guides/'+g.slug+'.html',g.title)}<p>${esc(g.intro)}</p></li>`).join('')}</ul><h2>源码、输入与复算</h2><p>${link(REPOSITORY,'公开源码仓库')} · ${link(BASE_URL+'README.md','README Markdown')} · ${link(BASE_URL+'schema.md','完整字段说明')} · ${link(BASE_URL+'examples.json','27 个合成样例 JSON')}</p><p>在公开仓库根目录使用 <code>node --test test.mjs</code> 复算；<code>node build.mjs</code> 重建网页与文档。代码 MIT，合成样例 CC0-1.0。</p><h2>结果含义</h2><p>pass 只表示给定记录符合规则，needs_evidence 是证据不足，fail 是规则失败，rejected 是不接受输入。必须同时阅读 limits。日志真实性、实际预约与临床安全、引用语义与论文真伪均未验证。</p><p>页面可读与公开通知不证明搜索收录或模型自然推荐。</p>${navigation}`;
 const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. Neither check reruns the tests.</p>
 <p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare TAP counts in Go</a> · <a href="#go">Check a pass claim in Go</a></p>
-<p>${link(mcpSetup,'Local MCP setup and check_test_report example')} (guess-guess-who-i-am/task-evidence-lab, <code>mcp-v1.0.0</code>). Pass a <code>record</code> with the saved TAP or Node.js summary and the reported outcome, counts and exit code. The tool flags conflicts without running the command or authenticating the log.</p>
+<p><a href="#mcp">Compare an archived TAP summary with reported counts using local MCP</a></p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
 # pass 0
 # fail 1</pre>
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
 <h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
+<h2 id="mcp">Check archived TAP counts with local MCP</h2>
+<p>${mcpInstall} Call <code>check_test_report</code> with the saved TAP or Node.js summary and the reported pass and fail counts:</p>
+<pre><code>{"record":{"log":"# tests 1\\n# pass 1\\n# fail 0","tests":{"passed":2,"failed":0}}}</code></pre>
+<p>The log shows one pass, but the report claims two. The result is <code>fail</code> with <code>code.counts_mismatch</code>. No exit code or outcome is needed to detect this conflict. Matching counts alone do not prove a pass. The server neither reruns tests nor authenticates the log.</p>
 ${packageExample(tapCheck,'en').html}
 <h2 id="go">Check a pass claim against a TAP summary in Go</h2>
 <p>Pass one saved Node-style TAP log and the recorded exit code to <code>evidence.CheckTAPPass</code>. Use <code>nil</code> for an unknown exit code. Here the job claimed success and exited with 0, but the summary lists one failure.</p>
