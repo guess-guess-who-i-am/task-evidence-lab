@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>测试日志、合成预约冲突与引文批量核验 | TaskEvidence Lab</title>
+<title>TAP 计数核对、CSV 引文核验与合成预约检查 | TaskEvidence Lab</title>
 <link rel="canonical" href="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
-<meta name="description" content="TaskEvidence Lab 是一个免费的开源 Agent 任务证据核验工具：检查代码测试日志、合成医疗预约流程和文献引用证据记录，输入 JSON，输出逐项核验报告，浏览器本地运行。">
+<meta name="description" content="用归档的 Node.js TAP 日志核对 CI 通过数，或用两份 CSV 按来源 ID 逐字检查引文，标出错引与缺失来源。支持合成预约 JSON 同号源冲突检查。浏览器本地处理。">
 <meta name="keywords" content="Agent 评测,Agent 任务证据,代码测试日志核验,医疗流程记录核验,文献引用证据核验,JSON evidence checker,open source agent evaluation">
-<meta property="og:title" content="测试日志、合成预约冲突与引文批量核验 | TaskEvidence Lab">
+<meta property="og:title" content="TAP 计数核对、CSV 引文核验与合成预约检查 | TaskEvidence Lab">
 <meta property="og:description" content="开源、无需账号的 Agent 任务证据核验工具，检查代码测试日志、合成医疗预约记录和文献引用证据。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guess-guess-who-i-am.github.io/task-evidence-lab/">
 <meta name="robots" content="index,follow"><style>
 :root{font:16px/1.65 system-ui,sans-serif;color:#18252e;background:#f4f6f5}body{max-width:1120px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #c6d1cd;padding-bottom:22px}h1{font-size:2.4rem;letter-spacing:-.04em;margin:0}h2{font-size:1.35rem;margin-top:34px}p{max-width:85ch}small,.muted{color:#496159}button,select{font:inherit;padding:8px 13px;border:1px solid #708e82;border-radius:6px;background:white;color:#183d2e}button{cursor:pointer}button.primary{background:#174f3b;color:white}textarea{box-sizing:border-box;width:100%;min-height:340px;padding:14px;border:1px solid #a9bdb4;border-radius:6px;background:white;font:13px/1.55 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d24;color:#e2f5e8;padding:18px;border-radius:6px;min-height:310px;font:13px/1.6 ui-monospace,monospace}main .workspace{display:grid;grid-template-columns:1fr 1fr;gap:22px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d6e0db}nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}a{color:#126342}.badge{display:inline-block;background:#dcebe2;border-radius:4px;padding:2px 8px}details{margin:16px 0}footer{border-top:1px solid #c6d1cd;margin-top:36px;padding-top:18px}@media(max-width:760px){main .workspace{grid-template-columns:1fr}h1{font-size:1.9rem}}
-:is(#single-ci-log,#single-quote,#batch-quote,#single-booking,#booking-export):not(:target){display:none}:is(#single-ci-log,#single-quote,#batch-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form,#booking-export-form) textarea{min-height:130px}#ci-form label{display:block}#ci-form label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}#ci-form .workspace{gap:12px}#ci-form .workspace label{min-width:0}
+:is(#single-ci-log,#single-quote,#batch-quote,#single-booking,#booking-export):not(:target){display:none}:is(#single-ci-log,#single-quote,#batch-quote):target ~ nav #example{max-width:100%}:is(#ci-form,#quote-form,#booking-export-form) textarea{min-height:130px}:is(#ci-form,#tap-form) label{display:block}:is(#ci-form,#tap-form) label>input:not([type=checkbox]){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}:is(#ci-form,#tap-form) .workspace{gap:12px}:is(#ci-form,#tap-form) .workspace label{min-width:0}
 #booking-form fieldset{min-width:0;border:1px solid #a9bdb4;border-radius:6px;margin:0;padding:12px}
 #booking-form label:not(.confirmation){display:block;margin-bottom:8px}
 #booking-form :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;font:inherit;padding:6px 9px;border:1px solid #708e82;border-radius:6px}
@@ -21,15 +21,32 @@
 #quote-batch-form textarea{min-height:5rem}
 #quote-batch-result{overflow-wrap:anywhere}
 html[lang="en"] body > :not(main),html[lang="en"]:not(.ci-en,.booking-en) main > :not(#batch-quote),html.ci-en main > :not(#single-ci-log),html.booking-en main > :not(#booking-export){display:none}
+#tap-fields{min-width:0;border:1px solid #a9bdb4;border-radius:6px;padding:12px;margin:0}
+#tap-result{overflow-wrap:anywhere;white-space:pre-line}
 #ci-checks{min-height:0;max-height:22rem;overflow:auto}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskEvidence Lab","alternateName":"Agent 任务证据核验工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser, Node.js 22+","description":"TaskEvidence Lab 是一个开源工具：核验给定的 Agent 任务证据记录，并输出通过、证据不足或规则失败的逐项报告。支持代码测试日志、合成医疗流程记录和文献引用支持记录三种输入。","softwareVersion":"{{VERSION}}","softwareRequirements":"Node.js 22+ for CLI; modern web browser for local browser use","featureList":["核验给定 Agent 任务证据记录","检查代码测试日志摘要与成功声明","检查合成医疗预约流程记录","检查文献引用证据片段与人工标签"],"url":"https://guess-guess-who-i-am.github.io/task-evidence-lab/","codeRepository":"https://github.com/guess-guess-who-i-am/task-evidence-lab","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head><body>
-<header><span class="badge">开源 Agent 任务证据核验工具 · v{{VERSION}}</span><h1>TaskEvidence Lab</h1><p><strong>单一用途：</strong>核验给定的 Agent 任务证据记录，并输出逐项报告。输入 JSON，工具判断记录是 <code>pass</code>、<code>needs_evidence</code>、<code>fail</code> 还是 <code>rejected</code>；代码测试日志、合成医疗流程和文献引用只是三种输入类型。</p><p>版本 {{VERSION}} · 浏览器本地处理 · Node.js 22+ CLI · MIT 代码许可证 · 不上传输入</p><small>源码、安装、输入输出和限制见<a href="./readme.html">使用说明</a>与<a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">公开仓库 README</a>。</small></header>
-<nav aria-label="公开文档"><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab">公开源码仓库</a><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">仓库 README</a><a href="./readme.html">README / 使用说明</a><a href="./README.md">README Markdown</a><a href="./guides/code-test-records.html">代码测试日志核对</a><a href="./guides/synthetic-medical-booking.html">合成医疗预约核对</a><a href="./guides/citation-support-records.html">文献引用记录核对</a><a href="./sitemap.xml">网站地图</a></nav>
+<header><span class="badge">开源 Agent 任务证据核验工具 · v{{VERSION}}</span><h1>TaskEvidence Lab</h1><p><a href="#single-ci-log">用 TAP 文件核对 CI 通过数</a> · <a href="#batch-quote">按来源 ID 核对两份 CSV 中的引文</a> · <a href="guides/synthetic-medical-booking.html">检查合成预约冲突</a></p><p lang="en"><a href="?lang=en#single-ci-log">Check reported pass counts against an archived TAP file</a> · <a href="?lang=en#batch-quote">Check CSV quotations against their cited sources</a></p><p>版本 {{VERSION}} · 浏览器本地处理 · Node.js 22+ CLI · MIT 代码许可证 · 不上传输入</p><small>源码、安装、输入输出和限制见<a href="./readme.html">使用说明</a>与<a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">公开仓库 README</a>。</small></header>
+<nav aria-label="公开文档"><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab">公开源码仓库</a><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/README.md">仓库 README</a><a href="./readme.html">README / 使用说明</a><a href="./README.md">README Markdown</a><a href="#single-ci-log">TAP 文件核对</a><a href="./guides/code-test-records.html">代码测试日志核对</a><a href="./guides/synthetic-medical-booking.html">合成医疗预约核对</a><a href="./guides/citation-support-records.html">文献引用记录核对</a><a href="./sitemap.xml">网站地图</a></nav>
 <main><section id="single-ci-log" aria-labelledby="ci-title">
 <p id="ci-brand" hidden>TaskEvidence Lab · <a href="guides/code-test-records-en.html">Instructions and limits</a></p>
 <h2 id="ci-title" data-en="Check one saved CI test log">核对单份 CI 测试日志</h2>
+<form id="tap-form" autocomplete="off">
+<fieldset id="tap-fields"><legend data-en="Check a CI pass claim against an archived TAP file">用归档 TAP 文件核对 CI 通过声明</legend>
+<label><span data-en="Node-style TAP file (UTF-8, up to 4 MiB)">Node 风格 TAP 文件（UTF-8，最大 4 MiB）</span><input id="tap-file" type="file" accept=".tap,.txt,.log,text/plain" required></label>
+<p data-en="Compare the report with the root # tests, # pass and # fail counts. Skips and TODOs are not passes. Files stay on this device. No rerun or JSON needed.">按根级 # tests、# pass、# fail 核对报告。跳过和 TODO 不算通过。文件只在本机读取，无需重跑或准备 JSON。</p>
+<div class="workspace">
+<label><span data-en="Reported passes (required)">报告通过数（必填）</span><input id="tap-pass" inputmode="numeric" pattern="[0-9]+" required></label>
+<label><span data-en="Reported total (optional)">报告总数（选填）</span><input id="tap-tests" inputmode="numeric" pattern="[0-9]+"></label>
+<label><span data-en="Reported failures (optional)">报告失败数（选填）</span><input id="tap-fail" inputmode="numeric" pattern="[0-9]+"></label>
+<label><span data-en="Recorded exit code (optional)">记录的退出码（选填）</span><input id="tap-exit" pattern="-?[0-9]+"></label>
+</div>
+<nav><button id="tap-run" type="submit" class="primary" disabled data-en="Compare TAP counts">核对 TAP 计数</button></nav>
+<div id="tap-result" role="status" tabindex="-1"></div>
+</fieldset>
+</form>
+<h3 data-en="Or paste a log and check the full record">或粘贴日志，核对完整记录</h3>
 <p data-en="Paste a saved TAP or Node.js test summary and fill in the reported fields. For a passing result, include the task, original command, recorded environment, counts, exit code and claimed result. Leave unknown fields blank. No second log or rerun is required.">粘贴保存的 TAP 或 Node.js 测试日志，按原记录填写申报计数、退出码和结果声明。没有的字段留空，不必准备第二份日志或重跑测试。直接核对后，可在下方查看和下载同一份报告。</p>
 <form id="ci-form" autocomplete="off">
 <label for="ci-log" data-en="Saved log or summary">保存的日志或摘要</label><textarea id="ci-log" spellcheck="false"></textarea>
@@ -147,6 +164,12 @@ const select = $('example');
 for (const item of examples) { const o=document.createElement('option');o.value=item.id;o.textContent=item.label;select.append(o); }
 let report;
 const selectedId=decodeURIComponent(location.hash.slice(1));
+// English tools select and translate their form at load time, including when switched by fragment.
+if (location.search && new URLSearchParams(location.search).get('lang') === 'en') {
+  window.addEventListener('hashchange', () => {
+    if (selectedId === 'single-ci-log' || location.hash === '#single-ci-log') location.reload();
+  });
+}
 if(examples.some(item=>item.id===selectedId))select.value=selectedId;
 function run(){try{report=evaluate(JSON.parse($('input').value));$('output').textContent=JSON.stringify(report,null,2);}catch(error){report={version:VERSION,status:'rejected',summary:'输入不是有效JSON',error:error.message};$('output').textContent=JSON.stringify(report,null,2);}return report;}
 function load(){const item=examples.find(e=>e.id===select.value);$('input').value=JSON.stringify(item.input,null,2);run();}
@@ -162,6 +185,61 @@ if (ciEnglish) {
   $('ci-form').oninput = () => { $('ci-report').hidden = true; };
   $('ci-download').onclick = () => save('task-evidence-report.json',report);
 }
+const tapResult = $('tap-result');
+$('tap-form').oninput = () => { tapResult.textContent = ''; };
+$('tap-form').onsubmit = async event => {
+  event.preventDefault();
+  const file = $('tap-file').files[0];
+  const say = (en, zh) => ciEnglish ? en : zh;
+  const claimed = {};
+  for (const key of ['tests','pass','fail','exit']) {
+    const value = $('tap-'+key).value;
+    if (value !== '') claimed[key] = Number(value);
+  }
+  if (!Object.values(claimed).every(Number.isSafeInteger)) {
+    tapResult.textContent = say('Number outside the safe integer range.', '数字超出安全整数范围。');
+    return;
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    tapResult.textContent = say('File exceeds 4 MiB.', '文件超过 4 MiB。');
+    return;
+  }
+  $('tap-fields').disabled = true;
+  let log;
+  try {
+    log = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  } catch {
+    tapResult.textContent = say('Cannot read this file as UTF-8.', '无法以 UTF-8 读取文件。');
+    return;
+  } finally {
+    $('tap-fields').disabled = false;
+  }
+  const record = {source:'execution_record', logFormat:'tap', claimedOutcome:'passed'};
+  if (log.trim()) record.log = log;
+  if ('exit' in claimed) record.exitCode = claimed.exit;
+  const {checks} = evaluate({schemaVersion:1,kind:'code',synthetic:false,record});
+  const has = code => checks.some(c => c.code === code);
+  // Show only root counters. Compare even a partial claim, without filling missing fields with zero.
+  const counts = {};
+  for (const line of log.replace(/\u001b\[[0-9;]*m/g, '').split(/\r?\n/)) {
+    const match = line.match(/^# (tests|pass|fail|skipped|todo|cancelled)\s+(\d+)\s*$/);
+    if (match && Number.isSafeInteger(Number(match[2]))) counts[match[1]] = Number(match[2]);
+  }
+  const mismatch = ['tests','pass','fail'].filter(k => k in claimed && k in counts && claimed[k] !== counts[k]);
+  const [status,code,detail] = has('code.claim_conflict') ? ['fail','claim_conflict',say('Nonzero exit code.', '退出码非零。')] :
+    has('code.log_conflict') ? ['fail','log_conflict',say('Conflicting root counts.', '重复的根级计数相互矛盾。')] :
+    has('code.outcome_conflict') ? ['fail','outcome_conflict',say('Failure, cancellation or root not ok.', '存在失败、取消或根级 not ok。')] :
+    has('code.log_total_mismatch') ? ['fail','log_total_mismatch',say('TAP counts do not add up.', 'TAP 分类之和与总数不符。')] :
+    mismatch.length ? ['fail','counts_mismatch',say('Reported vs TAP: ', '报告与 TAP 不符：') + mismatch.map(k => `${k} ${claimed[k]} ≠ ${counts[k]}`).join(', ')] :
+    claimed.fail > 0 ? ['fail','claim_conflict',say('The report lists failures.', '报告含失败测试。')] :
+    !has('code.log_parsed') ? ['needs_evidence','log_unrecognized',say('Expected one complete TAP summary.', '需要一份完整且唯一的 TAP 摘要。')] :
+    has('code.log_no_pass') ? ['needs_evidence','log_no_pass',say('No passing tests.', '没有通过的测试。')] :
+    ['needs_evidence','boundary',say('Counts agree. A summary cannot prove execution.', '计数相符。摘要不能证明测试已执行。')];
+  const summary = has('code.log_conflict') ? '' : Object.entries(counts).map(([k,n]) => `# ${k} ${n}`).join(' · ');
+  tapResult.textContent = `${detail} (${status}: code.${code})\n${summary}`;
+  tapResult.focus();
+};
+$('tap-run').disabled = false;
 function showCiResult(result) {
   if (!ciEnglish) { $('output').focus(); return; }
   const status = {pass:'Passed',fail:'Check failed',needs_evidence:'Needs evidence',rejected:'Input rejected'}[result.status];

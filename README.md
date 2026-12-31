@@ -1,8 +1,13 @@
 # TaskEvidence Lab · 任务证据实验室
 
-核心版本 1.2.0；站点 1.2.0-site.3；Go 接口 v1.5.0。新建的轻量记录规则检查器，无第三方背书。
+核心版本 1.2.0；站点 1.2.0-site.3；Go 文件命令 v1.6.0。
 
 [打开工具](https://guess-guess-who-i-am.github.io/task-evidence-lab/) · [公开源码仓库](https://github.com/guess-guess-who-i-am/task-evidence-lab) · [HTML 使用说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/readme.html) · [字段说明](https://guess-guess-who-i-am.github.io/task-evidence-lab/schema.md) · [网站地图](https://guess-guess-who-i-am.github.io/task-evidence-lab/sitemap.xml)
+
+## Check saved files locally
+
+- [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. No rerun required; agreement does not prove execution.
+- [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files from Python with the Go CLI](guides/python-csv-quote-check.md).
 
 ## Local MCP server: check quotes against sources and verify saved test reports
 
