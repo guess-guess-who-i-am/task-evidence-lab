@@ -172,7 +172,7 @@ TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` wit
 
 - [Code repair](guides/code-test-records.md): TaskEvidence Lab flags test log failures that contradict a success claim. It compares TAP or Node.js summaries with reported counts and exit codes. It does not run patches or authenticate logs.
 - [Synthetic outpatient appointments](guides/synthetic-medical-booking.md): TaskEvidence Lab checks two successful synthetic bookings for the same slot ID against an initial slot snapshot and ordered tool results. A failed attempt does not consume the slot. No start or end times are needed, and matching IDs alone do not establish success. See [five runnable examples](guides/synthetic-booking-slot-id/README.md).
-- [Citation review](guides/citation-support-records.md): TaskEvidence Lab checks whether each quote occurs verbatim in the supplied passage. It also checks evidence IDs and reviewer labels, not semantic support or source authenticity.
+- [Citation review](guides/citation-support-records.md): [Check a human review record](https://guess-guess-who-i-am.github.io/task-evidence-lab/index.html?lang=en#citation-consistent). The sample quote matches the passage identified by `evidenceId` verbatim. A named `reviewer` and a `supportLabel` of `supported` give `pass`. Remove either review field or change the label to `uncertain` to see `needs_evidence`; `unsupported` gives `fail`. The tool does not judge whether the passage supports the claim or authenticate the source.
 
 ## 三类用途
 

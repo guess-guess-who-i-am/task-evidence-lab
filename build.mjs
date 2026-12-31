@@ -140,6 +140,12 @@ const englishBody=`<p>${esc(intro)}</p>
 <h2>What a match means</h2>
 <p>The checker looks only in the cited excerpt for an exact, contiguous match. Capitalization, punctuation and whitespace matter. A match shows where the quoted words occur. It does not establish that the excerpt supports the claim, that the source is authentic or that the claim is true.</p>
 <p>If you run only the matching row, the full record still shows Needs evidence (<code>needs_evidence</code>): the form does not collect a claim statement, a support label or a reviewer. Decide whether the claim is supported during human review.</p>
+<h2 id="review">Check a human citation review before submission</h2>
+<p>${link('../index.html?lang=en#citation-consistent','Open a reviewed citation in the JSON editor')}. In <strong>JSON input</strong>, keep <code>evidenceId</code> set to <code>E1</code> and the quote unchanged. Edit <code>record.claims[0]</code>, then click <strong>Check record</strong>. Read the top-level <code>status</code>.</p>
+<ul><li><code>pass</code>: the sample has a reviewer and a <code>supportLabel</code> of <code>supported</code>.</li>
+<li><code>needs_evidence</code>: omit <code>reviewer</code> or <code>supportLabel</code>, or set the label to <code>uncertain</code>.</li>
+<li><code>fail</code>: set the label to <code>unsupported</code>, even though the quote matches.</li></ul>
+<p>Start each edit from the original sample. A pass means the supplied record meets the record rules. The tool does not verify the reviewer’s identity or decide whether the passage supports the claim.</p>
 ${packageExample(csvCheck,'en').html}
 <h2 id="go">Check quotations by source ID in Go</h2>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
