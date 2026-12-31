@@ -9,6 +9,16 @@
 - [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. Or use Node.js 22+ from this checkout: `node cli.mjs --tap report.tap --pass 3`. No rerun required; agreement does not prove execution.
 - [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files from Python with the Go CLI](guides/python-csv-quote-check.md).
 
+### Python: verify quotations in two CSV files by source ID
+
+From this checkout with Python 3.9+ and `task-evidence-files` on PATH ([Go installation and Python setup](guides/python-csv-quote-check.md)):
+
+```sh
+python3 -m task_evidence_csv examples/sources.csv examples/quotes.csv
+```
+
+The first file pairs unique IDs with excerpts (`id,text`); the second gives each quote and its claimed source (`source_id,quote`). Line 2 matches literally, line 3 quotes the wrong source (`citation.quote_mismatch`), and line 4 names a missing source (`citation.unknown_evidence`). This example exits 3. Matching text still needs editorial review.
+
 ### Node.js CLI: compare a reported CI pass count with archived TAP
 
 With Node.js 22+, npm and Git, start in an empty directory. Install TaskEvidence Lab from the Git tag and create a sample Node.js TAP summary:
@@ -61,6 +71,12 @@ claude plugin install task-evidence-lab --marketplace guess-guess-who-i-am/task-
 `check_evidence` takes `input` containing one [schema v1](schema.md) record or a batch of 1–100. Use only synthetic data for appointment records. Run `node --test mcp-test.mjs` to check the stdio interface. The server uses the same local core as the browser. It does not fetch papers, infer semantic support, execute recorded commands or verify log origin. A connected chat client may still send your inputs to its provider.
 
 本地 MCP 工具：批量比对引文和所指原文，按行区分错引与未知编号；核对存档 CI 日志、报告计数与通过声明。逐字匹配不能代替人工判断。合成预约只核同一号源重复成功，不接入真实系统。
+
+## Tools
+
+- `verify_quotes` - Check each quotation for an exact match in the supplied text with its source ID. Flag wrong quotes and unknown IDs separately.
+- `check_test_report` - Compare reported pass and fail counts with a saved TAP or Node.js test summary without rerunning tests.
+- `check_evidence` - Check one record or a batch for inconsistencies in test results, synthetic bookings or annotated citations.
 
 ## Go: verify quotations by source ID and check saved TAP reports
 
