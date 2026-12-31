@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task-evidence-csv"
+version = "0.1.0"
+description = "TaskEvidence Lab: check CSV quotations by source ID using task-evidence-files on PATH"
+requires-python = ">=3.9"
+license = "MIT"
+
+[project.urls]
+Repository = "https://github.com/guess-guess-who-i-am/task-evidence-lab"
+Documentation = "https://github.com/guess-guess-who-i-am/task-evidence-lab/blob/main/guides/python-csv-quote-check.md"
+
+[tool.setuptools]
+py-modules = ["task_evidence_csv"]

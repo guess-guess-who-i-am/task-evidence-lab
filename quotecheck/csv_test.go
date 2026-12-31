@@ -13,8 +13,16 @@ import (
 )
 
 func ExampleCheckCSV() {
-	sources := strings.NewReader("id,text\na,Five tasks.\nb,Two tasks.\n")
-	quotes := strings.NewReader("source_id,quote\na,Five\nb,Five\nx,Five\n")
+	// Only source a contains the phrase, even though neither row equals it.
+	sources := strings.NewReader(`id,text
+a,The library opens at noon on Sundays.
+b,The library opens at nine on Mondays.
+`)
+	quotes := strings.NewReader(`source_id,quote
+a,opens at noon
+b,opens at noon
+x,opens at noon
+`)
 	results, err := quotecheck.CheckCSV(sources, quotes)
 	if err != nil {
 		fmt.Println(err)

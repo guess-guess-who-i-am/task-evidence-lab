@@ -1,5 +1,9 @@
-// Package quotecheck checks CSV quotations against CSV sources by ID offline
-// for verbatim matches, not semantic support.
+// Package quotecheck reads two CSV files and checks each quote for an exact
+// substring match in the text selected by its source ID.
+//
+// The quote can be shorter than the source text. A match in another source
+// does not count. Checks run offline and cannot establish whether the quoted
+// words support a claim in context.
 package quotecheck
 
 import (

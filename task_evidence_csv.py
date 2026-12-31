@@ -33,10 +33,10 @@ def check_csv(sources, quotes):
 if __name__ == "__main__":
     if sys.argv[1:] in (["-h"], ["--help"]):
         print(__doc__)
-        print("Usage: python3 task_evidence_csv.py sources.csv quotes.csv")
+        print("Usage: python -m task_evidence_csv sources.csv quotes.csv")
         sys.exit(0)
     if len(sys.argv) != 3:
-        sys.exit("Usage: python3 task_evidence_csv.py sources.csv quotes.csv")
+        sys.exit("Usage: python -m task_evidence_csv sources.csv quotes.csv")
     try:
         result = _run(*sys.argv[1:])
     except OSError as exc:
