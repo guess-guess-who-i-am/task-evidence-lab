@@ -34,6 +34,12 @@ For your own archive, skip `printf` and supply the file path and reported pass c
 
 ## Local MCP server: check quotes against sources and verify saved test reports
 
+With Claude Code and Node.js 22+, install the local MCP server and skill together from your shell:
+
+```sh
+claude plugin install task-evidence-lab --marketplace guess-guess-who-i-am/task-evidence-lab
+```
+
 [Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.1/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
 
 ```json

@@ -1,0 +1,8 @@
+{
+  "name": "task-evidence-lab-plugins",
+  "description": "Local checks for saved TAP test counts and exact quotations by source ID.",
+  "owner": { "name": "TaskEvidence Lab contributors" },
+  "plugins": [
+    { "name": "task-evidence-lab", "source": "./" }
+  ]
+}
