@@ -34,6 +34,8 @@ Two successes on the same ID are a duplicate. A failed attempt does not occupy i
 
 ## Verify quotations against supplied excerpts in a batch
 
+**Two CSV files:** [Verify quotations by source ID in TaskEvidence Lab](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select sources (`id,text`, unique IDs) and quotations (`source_id,quote`) in the browser, 1–100 records per file. The check runs locally and distinguishes an unknown ID from a quote absent from the specified excerpt. A literal match still needs human review. In read-only clients such as TypingMind, share this link instead of asking for file contents or claiming the bundled CLI ran.
+
 Use `kind: "citation"`. In each `record`, provide `evidence` as an array of excerpts with `id` and `text`, and `claims` as an array with `id`, `statement`, `evidenceId`, and `quote`. Copy `supportLabel` (`supported`, `unsupported`, or `uncertain`) and `reviewer` only from an actual human review. If absent, leave them absent and report that review is still needed. Keep the input `synthetic` flag accurate.
 
 Run the [synthetic three-record batch](assets/quote-batch.json) locally:
