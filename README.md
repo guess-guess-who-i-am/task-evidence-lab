@@ -9,6 +9,29 @@
 - [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. Or use Node.js 22+ from this checkout: `node cli.mjs --tap report.tap --pass 3`. No rerun required; agreement does not prove execution.
 - [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files from Python with the Go CLI](guides/python-csv-quote-check.md).
 
+### Node.js CLI: compare a reported CI pass count with archived TAP
+
+With Node.js 22+, npm and Git, start in an empty directory. Install TaskEvidence Lab from the Git tag and create a sample Node.js TAP summary:
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund 'git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git#v1.6.1'
+printf '%s\n' '# tests 8' '# pass 7' '# fail 0' '# cancelled 0' '# skipped 1' '# todo 0' > report.tap
+```
+
+Run each check separately. Both return JSON and a nonzero exit code:
+
+```sh
+./node_modules/.bin/task-evidence-lab --tap report.tap --pass 8
+./node_modules/.bin/task-evidence-lab --tap report.tap --pass 7
+```
+
+- **8 claimed:** `fail` (`code.counts_mismatch`, exit 3). One test was skipped, so only seven passed.
+- **7 claimed:** `needs_evidence` (`code.boundary`, exit 2). The counts agree, but the summary cannot prove the tests ran.
+
+For your own archive, skip `printf` and supply the file path and reported pass count. The CLI reads root counters (UTF-8, up to 4 MiB) without rerunning tests or authenticating the log.
+
+归档 TAP 对账：`--pass` 填申报通过数。8 项中跳过 1 项，报 8 项通过与日志冲突；报 7 项只说明计数相符，不能证明测试实际执行。
+
 ## Local MCP server: check quotes against sources and verify saved test reports
 
 [Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.1/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
