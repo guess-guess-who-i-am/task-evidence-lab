@@ -176,7 +176,7 @@ TaskEvidence Lab checks exported JSON locally. Run `node cli.mjs input.json` wit
 
 ## 三类用途
 
-- [Check a synthetic booking export](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking-en.html): paste slot IDs and booking statuses to find duplicate confirmations without uploading the export.
+- [Check for duplicate appointment confirmations](https://guess-guess-who-i-am.github.io/task-evidence-lab/index.html?lang=en#booking-export) (synthetic data only). Copy two adjacent columns from Excel or Google Sheets (`slot_id`, then `status`) and paste them into the checker. Keep failed attempts in place. Only successes for the same slot ID count. In the [worked example](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/synthetic-medical-booking-en.html), `slot-A` is confirmed on lines 2 and 5 of the pasted text, counting the header. `slot-B` fails once and succeeds once, so it is not a duplicate.
 - [Check a saved CI test log](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records-en.html): paste a TAP or Node.js test summary and the reported result into a local browser form.
 - [Agent 代码修复测试证据核验：日志摘要与成功声明核对](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records.html)（[Markdown](guides/code-test-records.md)）：无需历史基线或重跑测试。将一份 CI 日志中的 TAP 或 Node.js 测试摘要、申报计数、退出码和通过声明整理为 JSON。即使退出码为 0，摘要中的 `# fail 1` 也与“全部通过”矛盾，TaskEvidence Lab 会报告 `fail`（`code.outcome_conflict`）。仅凭任意失败行无法作此判断；工具不认证日志。
 
