@@ -204,9 +204,9 @@ await writeFile(path.join(root,'dist',enCiPath),documentPage(CI_GUIDE_EN.title,e
   lang:'en',about:'CI test evidence',description:CI_GUIDE_EN.description,alternates:ciAlternates,
   nav:`<nav><a href="${ciGuide.slug}.html" lang="zh-CN" hreflang="zh-CN">简体中文</a> · ${link(QUOTE_GUIDE_EN.slug+'.html','Batch quotation checker')} · ${comparisonLink}</nav>`
 }));
-const bookingBody=`<p>TaskEvidence Lab checks a two-column synthetic appointment export for repeated successful rows with the same slot ID. You do not need the original availability snapshot or timestamps. Data stays in your browser.</p>
+const bookingBody=`<p>TaskEvidence Lab flags a slot ID only if it has at least two successful bookings. One success per slot is fine, even after a failed attempt. Your data stays in your browser.</p>
 <p>${link('../index.html?lang=en#'+bookingGuide.exportAction.target,'Open the booking export checker')}.</p>
-<h2>Check a CSV or spreadsheet export</h2><ol><li>Paste two columns, slot ID and status, as CSV or tab-separated text. Keep one appointment per line. The optional header can be <code>slot_id,status</code>.</li><li>Confirm the records are synthetic and contain no real patient data.</li><li>Click Check booking export. The checker lists duplicate slot IDs and the lines that were recorded as successful.</li></ol>
+<h2>Match the results to your original rows</h2><ol><li>Copy two adjacent columns from Excel or Google Sheets: <code>slot_id</code> and <code>status</code>. Start at row 1, include any header and keep every row in order, including failed attempts.</li><li>Paste as tab-separated text or CSV, one attempt per line. Confirm the data is synthetic and contains no real patient data.</li><li>Click <strong>Check booking export</strong>. The checker numbers pasted lines from 1. If you filter out rows or start partway down the sheet, it cannot recover the original row numbers.</li></ol>
 <h2>Which slot was confirmed twice?</h2><pre>slot_id,status
 slot-A,confirmed
 slot-B,failed
