@@ -1,0 +1,64 @@
+name: Check archived TAP and quotation CSVs
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  tap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compare the reported pass count with archived TAP
+        id: mismatch
+        continue-on-error: true
+        uses: guess-guess-who-i-am/task-evidence-lab@77d59bed3bb4a49ab24bb2139b99f1cb8c74aa5d # action-v1.1.0
+        with:
+          tap-file: examples/ci/archived.tap
+          reported-pass: '2'
+      - name: Check the same archive with the correct pass count
+        id: matching
+        continue-on-error: true
+        uses: guess-guess-who-i-am/task-evidence-lab@77d59bed3bb4a49ab24bb2139b99f1cb8c74aa5d # action-v1.1.0
+        with:
+          tap-file: examples/ci/archived.tap
+          reported-pass: '1'
+      - name: Verify the two TAP decisions
+        env:
+          MISMATCH: ${{ steps.mismatch.outcome }}:${{ steps.mismatch.outputs.status }}:${{ steps.mismatch.outputs.rows }}
+          MATCHING: ${{ steps.matching.outcome }}:${{ steps.matching.outputs.status }}:${{ steps.matching.outputs.rows }}
+        shell: bash
+        run: |
+          test "$MISMATCH" = failure:fail:1
+          test "$MATCHING" = failure:needs_evidence:1
+  quotes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check each quotation against its cited source ID
+        id: mismatch
+        continue-on-error: true
+        uses: guess-guess-who-i-am/task-evidence-lab@77d59bed3bb4a49ab24bb2139b99f1cb8c74aa5d # action-v1.1.0
+        with:
+          sources-csv: examples/sources.csv
+          quotes-csv: examples/quotes.csv
+      - name: Keep the first quotation in the sample CSV
+        run: head -n 2 examples/quotes.csv > exact-quote.csv
+      - name: Check the verbatim match alone
+        id: matching
+        continue-on-error: true
+        uses: guess-guess-who-i-am/task-evidence-lab@77d59bed3bb4a49ab24bb2139b99f1cb8c74aa5d # action-v1.1.0
+        with:
+          sources-csv: examples/sources.csv
+          quotes-csv: exact-quote.csv
+      - name: Verify the two quotation decisions
+        env:
+          MISMATCH: ${{ steps.mismatch.outcome }}:${{ steps.mismatch.outputs.status }}:${{ steps.mismatch.outputs.rows }}
+          MATCHING: ${{ steps.matching.outcome }}:${{ steps.matching.outputs.status }}:${{ steps.matching.outputs.rows }}
+        shell: bash
+        run: |
+          test "$MISMATCH" = failure:fail:3
+          test "$MATCHING" = failure:needs_evidence:1

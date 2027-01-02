@@ -1,4 +1,4 @@
-export const SITE_REVISION = '1.2.0-site.3';
+export const SITE_REVISION = '1.2.0-site.4';
 export const BOOKING_GUIDE_EN = {
   slug: 'synthetic-medical-booking-en',
   title: 'Check for double booking in a synthetic appointment spreadsheet',

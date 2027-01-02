@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -27,6 +27,9 @@ const documentPage=(title,relative,body,{lang='zh-CN',description,alternates='',
 await mkdir(path.join(root,'dist/guides'),{recursive:true});
 const examples=JSON.parse(source['examples.json']);
 const enCiPath=`guides/${CI_GUIDE_EN.slug}.html`;
+const actionGuidePath='guides/github-actions-evidence-files.html';
+const actionGuideTitle='Check archived TAP counts and quotation CSVs in GitHub Actions';
+const actionGuideLink=link(path.basename(actionGuidePath),'Copy the complete workflow and sample inputs');
 const comparisonPath='guides/compare-tap-counts-and-csv-quotes.html';
 const comparisonTitle='Check archived TAP counts and CSV quotations by source ID';
 const comparisonLink=link(path.basename(comparisonPath),'Compare tools and run both examples');
@@ -157,7 +160,7 @@ const englishBody=`<p>${esc(intro)}</p>
 <p>Only A contains “Five” (<code>citation.exact_match</code>). B exists but lacks the word (<code>citation.quote_mismatch</code>); Z is absent (<code>citation.unknown_evidence</code>). The batch returns <code>fail</code>. Exact text in the cited source does not establish support for a claim.</p>
 ${packageExample(csvCheck,'en').html}
 <h2>Check quotation CSVs in GitHub Actions</h2>
-<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with two CSV files</a>. The two headers are <code>id,text</code> and <code>source_id,quote</code>. It reports the start line for each wrong or missing source ID. A wording match still needs editorial review.</p>
+<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with two CSV files</a>. The two headers are <code>id,text</code> and <code>source_id,quote</code>. It reports the start line for each wrong or missing source ID. A wording match still needs editorial review. ${actionGuideLink}.</p>
 <h2 id="go">Check quotations by source ID in Go</h2>
 <p>Already have paragraph IDs and text in memory? ${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0#example-CheckQuotes','Run the fixed Go v1.7.0 example')}. Supply your existing map of excerpts directly; no CSV or Node.js is needed.</p>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
@@ -187,7 +190,7 @@ const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. N
 <p><a href="#mcp">Compare an archived TAP summary with reported counts using local MCP</a></p>
 <p>Only the pass count was reported? ${link(passCountUrl,'Check it against archived TAP in Go (v1.7.0 example)')}. With two passes and one skip, <code>tappass.CheckPassCount(log, nil, 3)</code> returns <code>fail</code> because the skip does not count. Reporting two returns <code>needs_evidence</code>: matching counts cannot prove the tests ran. Use <code>nil</code> for an unknown exit code. No total or failure count is required.</p>
 <h2>Check an archived TAP pass count in GitHub Actions</h2>
-<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with a TAP file and a reported pass count</a>. It compares the archived summary, excludes skips from the pass count and fails on disagreement without running the tests again. Agreement alone requires execution evidence.</p>
+<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with a TAP file and a reported pass count</a>. It compares the archived summary, excludes skips from the pass count and fails on disagreement without running the tests again. Agreement alone requires execution evidence. ${actionGuideLink}.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
 # pass 0
@@ -280,7 +283,23 @@ await writeFile(path.join(root,'dist',comparisonPath),documentPage(comparisonTit
   description:'Run two Go examples and compare external CI count reconciliation with TAP parsing, and exact CSV quotation attribution with fuzzy matching or deduplication.',
   nav:`<nav>${link(path.basename(enCiPath),'TAP guide')} · ${link(path.basename(enQuotePath),'CSV guide')}</nav>`
 }));
-const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath,enBookingPath,comparisonPath];
+const workflowDownload='examples/ci/example-evidence-files.yml';
+await mkdir(path.join(root,'dist/examples/ci'),{recursive:true});
+for(const [src,dest] of [
+  ['.github/workflows/example-evidence-files.yml',workflowDownload],
+  ...['examples/ci/archived.tap','examples/sources.csv','examples/quotes.csv'].map(file=>[file,file])
+]) await copyFile(path.join(root,src),path.join(root,'dist',dest));
+const actionBody=`<p>Download the <a href="../${workflowDownload}" download>complete workflow YAML</a>. Copy it to <code>.github/workflows/</code> on your repository’s default branch. Put the sample files below under <code>examples/</code> at the paths shown. In <strong>Actions → Check archived TAP and quotation CSVs</strong>, choose <strong>Run workflow</strong>. Both jobs use TaskEvidence Lab’s <code>action-v1.1.0</code>, pinned by commit in the YAML.</p>
+<h2>Reconcile a reported pass count with archived TAP</h2>
+<p>Save <a href="../examples/ci/archived.tap" download>archived.tap</a> as <code>examples/ci/archived.tap</code>. One test passed and one was skipped. Reporting <code>2</code> passes gives <code>fail</code> (<code>code.counts_mismatch</code>); reporting <code>1</code> gives <code>needs_evidence</code> (<code>code.boundary</code>). An archive with matching counts does not prove the tests ran.</p>
+<h2>Check each quotation against its cited source ID</h2>
+<p>Save <a href="../examples/sources.csv" download>sources.csv</a> and <a href="../examples/quotes.csv" download>quotes.csv</a> under <code>examples/</code>. The headers are <code>id,text</code> and <code>source_id,quote</code>. The original example gives <code>fail</code>: line 2 matches verbatim, line 3 cites the wrong source, and line 4 names an unknown ID. The second check takes just the header and first quotation; it gives <code>needs_evidence</code>. An exact match does not establish context or support for a claim.</p>
+<p>Both statuses exit 1. The demo checks the actual failure outcome, <code>status</code> and <code>rows</code>; open the Action step logs to see the original decisions. For your own inputs use workspace-relative paths, a complete Node TAP archive with a reported pass count, or two UTF-8 CSV files with unique source IDs and 1–100 data rows per file. Remove the sample-only steps and assertions; omit <code>continue-on-error</code> to stop the job on a non-pass. The Action reads the supplied files without rerunning tests or fetching sources.</p>`;
+await writeFile(path.join(root,'dist',actionGuidePath),documentPage(actionGuideTitle,actionGuidePath,actionBody,{
+  lang:'en',about:'GitHub Actions evidence checks',description:'Copy a pinned workflow and sample files to reconcile reported TAP pass counts and check exact quotations by source ID.',
+  nav:`<nav>${link('../','TaskEvidence Lab')} · ${link(path.basename(enCiPath),'TAP guide')} · ${link(path.basename(enQuotePath),'CSV guide')}</nav>`
+}));
+const sitemapPaths=['','readme.html',...GUIDES.map(g=>'guides/'+g.slug+'.html'),enQuotePath,enCiPath,enBookingPath,comparisonPath,actionGuidePath];
 await writeFile(path.join(root,'dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(p=>`<url><loc>${BASE_URL+p}</loc></url>`).join('')}</urlset>\n`);
 const publicManifest={
   name:'TaskEvidence Lab',
@@ -294,7 +313,7 @@ const publicManifest={
   install:'npm install --ignore-scripts git+https://github.com/guess-guess-who-i-am/task-evidence-lab.git',
   inputs:['code','medical','citation'],
   outputStatuses:['pass','needs_evidence','fail','rejected'],
-  guides:GUIDES.map(g=>({title:g.title,url:BASE_URL+'guides/'+g.slug+'.html'})),
+  guides:[...GUIDES.map(g=>({title:g.title,url:BASE_URL+'guides/'+g.slug+'.html'})),{title:actionGuideTitle,url:BASE_URL+actionGuidePath}],
   limitations:['Only checks supplied records','Does not execute commands','Medical inputs are synthetic only','Does not verify citation semantics or paper truth'],
   indexing:{canonical:BASE_URL,sitemap:BASE_URL+'sitemap.xml',robots:BASE_URL+'robots.txt',searchIndex:'unverified',naturalDiscovery:'unverified'}
 };
