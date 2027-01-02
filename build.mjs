@@ -156,6 +156,8 @@ const englishBody=`<p>${esc(intro)}</p>
 <pre><code>{"sources":[{"id":"A","text":"Five tasks."},{"id":"B","text":"Two tasks."}],"quotes":[{"sourceId":"A","quote":"Five"},{"sourceId":"B","quote":"Five"},{"sourceId":"Z","quote":"Five"}]}</code></pre>
 <p>Only A contains “Five” (<code>citation.exact_match</code>). B exists but lacks the word (<code>citation.quote_mismatch</code>); Z is absent (<code>citation.unknown_evidence</code>). The batch returns <code>fail</code>. Exact text in the cited source does not establish support for a claim.</p>
 ${packageExample(csvCheck,'en').html}
+<h2>Check quotation CSVs in GitHub Actions</h2>
+<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with two CSV files</a>. The two headers are <code>id,text</code> and <code>source_id,quote</code>. It reports the start line for each wrong or missing source ID. A wording match still needs editorial review.</p>
 <h2 id="go">Check quotations by source ID in Go</h2>
 <p>Already have paragraph IDs and text in memory? ${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0#example-CheckQuotes','Run the fixed Go v1.7.0 example')}. Supply your existing map of excerpts directly; no CSV or Node.js is needed.</p>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
@@ -184,6 +186,8 @@ const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. N
 <p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare TAP counts in Go</a> · <a href="#go">Check a pass claim in Go</a></p>
 <p><a href="#mcp">Compare an archived TAP summary with reported counts using local MCP</a></p>
 <p>Only the pass count was reported? ${link(passCountUrl,'Check it against archived TAP in Go (v1.7.0 example)')}. With two passes and one skip, <code>tappass.CheckPassCount(log, nil, 3)</code> returns <code>fail</code> because the skip does not count. Reporting two returns <code>needs_evidence</code>: matching counts cannot prove the tests ran. Use <code>nil</code> for an unknown exit code. No total or failure count is required.</p>
+<h2>Check an archived TAP pass count in GitHub Actions</h2>
+<p><a href="https://github.com/guess-guess-who-i-am/task-evidence-lab/tree/action-v1.1.0#github-actions-check-an-archived-tap-pass-count-or-two-quotation-csvs">Use the fixed Action with a TAP file and a reported pass count</a>. It compares the archived summary, excludes skips from the pass count and fails on disagreement without running the tests again. Agreement alone requires execution evidence.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
 # pass 0

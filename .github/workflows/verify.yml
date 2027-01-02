@@ -2,7 +2,7 @@ name: Check TaskEvidence Lab examples
 on:
   workflow_dispatch:
   push:
-    paths: [action.yml, action.mjs, core.mjs, fixtures/**, .github/workflows/verify.yml]
+    paths: [action.yml, action.mjs, action-quotes.mjs, core.mjs, tap.mjs, 'vendor/csv-parse-*', 'fixtures/**', 'examples/*.csv', .github/workflows/verify.yml]
 permissions:
   contents: read
 jobs:
@@ -30,12 +30,58 @@ jobs:
         uses: ./
         with:
           file: fixtures/correct-source.json
+      - name: Archive a trusted Node.js fixture with a skipped test
+        run: |
+          cat > archive.test.mjs <<'EOF'
+          import test from 'node:test';
+          test('kept', () => {});
+          test.skip('deferred', () => {});
+          EOF
+          node --test --test-reporter=tap archive.test.mjs > archive.tap
+          rm archive.test.mjs
+          printf 'source_id,quote\na,Five\n' > correct-quotes.csv
+      - name: Detect counting a skip as a pass
+        id: skipped
+        uses: ./
+        continue-on-error: true
+        with:
+          tap-file: archive.tap
+          reported-pass: '2'
+      - name: Report agreement without authenticating the run
+        id: counts
+        uses: ./
+        continue-on-error: true
+        with:
+          tap-file: archive.tap
+          reported-pass: '1'
+      - name: Detect wrong and unknown sources in two CSV files
+        id: csv
+        uses: ./
+        continue-on-error: true
+        with:
+          sources-csv: examples/sources.csv
+          quotes-csv: examples/quotes.csv
+      - name: Leave a verbatim match for human review
+        id: exact
+        uses: ./
+        continue-on-error: true
+        with:
+          sources-csv: examples/sources.csv
+          quotes-csv: correct-quotes.csv
       - name: Verify decisions and step outcomes
         env:
           TAP: ${{ steps.tap.outcome }}:${{ steps.tap.outputs.status }}
           QUOTE: ${{ steps.quote.outcome }}:${{ steps.quote.outputs.status }}
           CORRECTED: ${{ steps.corrected.outcome }}:${{ steps.corrected.outputs.status }}
+          SKIPPED: ${{ steps.skipped.outcome }}:${{ steps.skipped.outputs.status }}:${{ steps.skipped.outputs.rows }}
+          COUNTS: ${{ steps.counts.outcome }}:${{ steps.counts.outputs.status }}:${{ steps.counts.outputs.rows }}
+          CSV: ${{ steps.csv.outcome }}:${{ steps.csv.outputs.status }}:${{ steps.csv.outputs.rows }}
+          EXACT: ${{ steps.exact.outcome }}:${{ steps.exact.outputs.status }}:${{ steps.exact.outputs.rows }}
         run: |
           test "$TAP" = failure:fail
           test "$QUOTE" = failure:fail
           test "$CORRECTED" = success:pass
+          test "$SKIPPED" = failure:fail:1
+          test "$COUNTS" = failure:needs_evidence:1
+          test "$CSV" = failure:fail:3
+          test "$EXACT" = failure:needs_evidence:1

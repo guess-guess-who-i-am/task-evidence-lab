@@ -176,6 +176,26 @@ Add the job to a workflow and provide a [record](schema.md) in the checkout. Use
 | A quotation exists in the supplied excerpts but is attributed to the wrong source ID | [wrong ID](fixtures/wrong-source.json) → [correct ID](fixtures/correct-source.json) | `citation.quote_mismatch` → `pass` changing only the reference |
 | Two successful calls reserve one synthetic slot | [booking input](guides/synthetic-booking-slot-id/inputs/confirmed-duplicate.json) | `medical.double_booking` without comparing time ranges |
 
+### GitHub Actions: check an archived TAP pass count or two quotation CSVs
+
+Use `guess-guess-who-i-am/task-evidence-lab@action-v1.1.0` in the checked-out workspace. Select one input group. These examples read previously produced files and never rerun the archived job.
+
+```yaml
+- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.1.0
+  with:
+    tap-file: artifacts/report.tap
+    reported-pass: '2'
+```
+
+```yaml
+- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.1.0
+  with:
+    sources-csv: examples/sources.csv
+    quotes-csv: examples/quotes.csv
+```
+
+The archived TAP log uses the same pass-count comparison as `node cli.mjs --tap`. Skipped tests do not count as passes; disagreement fails and agreement alone returns `needs_evidence`. The CSV pair uses `id,text` and `source_id,quote`, with 1–100 records per UTF-8 file and unique source IDs. Matching text must occur verbatim in the cited source; a match returns `needs_evidence`, and a wrong or unknown source fails. `rows` counts quotation rows (one for TAP); the log identifies the physical line where each quotation starts. Each file may be up to 4 MiB and must resolve to a regular file inside the checkout. Evaluated records still use the same exit rules: only `pass` exits 0. To inspect `status` in a later CI step, use `continue-on-error: true` on the checker and enforce your policy using its outputs. Invalid file groups or unreadable/malformed raw files produce no outputs and fail the step.
+
 [Example workflow](.github/workflows/verify.yml) · [Public execution history](https://github.com/guess-guess-who-i-am/task-evidence-lab/actions/workflows/verify.yml). The checker does not validate log authenticity, infer semantic entailment, or contact a scheduling service.
 
 在合并前检查 JSON 记录：单份测试摘要与成功声明冲突、逐字引文归错来源、同一模拟号源重复确认都会使步骤失败。直接下载上表中的一份输入，在本地执行 `node cli.mjs 文件名.json` 可查看详细报告。只有记录符合规则才通过，这不代表任务在现实中已完成。

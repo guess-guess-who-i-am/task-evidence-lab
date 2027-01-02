@@ -1,14 +1,26 @@
 name: TaskEvidence Lab
-description: Check a test result claim, synthetic booking history or quotation against the evidence in a JSON file.
+description: Check archived TAP counts, CSV quotations or JSON evidence without running the submitted records.
 inputs:
   file:
     description: Workspace-relative JSON file with one record or 1-100 independent records
-    required: true
+    required: false
+  tap-file:
+    description: Workspace-relative UTF-8 Node TAP log, paired with reported-pass
+    required: false
+  reported-pass:
+    description: Reported pass count, as a nonnegative safe integer (zero is explicit)
+    required: false
+  sources-csv:
+    description: Workspace-relative UTF-8 source CSV with header id,text
+    required: false
+  quotes-csv:
+    description: Workspace-relative UTF-8 quotation CSV with header source_id,quote
+    required: false
 outputs:
   status:
     description: pass, fail, needs_evidence or rejected
   rows:
-    description: Number of input records
+    description: Number of evaluated JSON records, TAP logs or quotation rows
 runs:
   using: node24
   main: action.mjs
