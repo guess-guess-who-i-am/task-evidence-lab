@@ -54,3 +54,45 @@ func TestCheck(t *testing.T) {
 		}
 	}
 }
+
+func ExampleCheckPassCount() {
+	// Only the pass count was reported. The archived summary includes a skip.
+	log := "# tests 3\n# pass 2\n# fail 0\n# skipped 1"
+	check := tappass.CheckPassCount(log, nil, 3)
+	fmt.Println(check.Status, check.Message)
+	fmt.Println(tappass.CheckPassCount(log, nil, 2).Status)
+	// An absent # pass is not evidence of zero passes.
+	fmt.Println(tappass.CheckPassCount("# tests 3\n# fail 0", nil, 0).Code)
+	// Output:
+	// fail Claimed pass: 3; TAP # pass: 2.
+	// needs_evidence
+	// code.log_unrecognized
+}
+
+func TestCheckPassCount(t *testing.T) {
+	const log = "# tests 3\n# pass 2\n# fail 0\n# skipped 1"
+	one := 1
+	for _, tc := range []struct {
+		name, log string
+		exit      *int
+		claimed   int
+		want      string
+	}{
+		{"passes only", log, nil, 2, "needs_evidence code.boundary"},
+		{"skip counted", log, nil, 3, "fail code.counts_mismatch"},
+		{"missing pass", "# tests 3\n# fail 0", nil, 2, "needs_evidence code.log_unrecognized"},
+		{"zero claim", log, nil, 0, "fail code.counts_mismatch"},
+		{"zero in archive", "# tests 1\n# pass 0\n# fail 0\n# skipped 1", nil, 0, "needs_evidence code.log_no_pass"},
+		{"truncated", "# pass 0", nil, 1, "fail code.counts_mismatch"},
+		{"conflict first", log + "\n# pass 1", nil, 3, "fail code.log_conflict"},
+		{"outcome first", "# pass 2\n# fail 1", nil, 3, "fail code.outcome_conflict"},
+		{"total first", log + "\n# todo 1", nil, 3, "fail code.log_total_mismatch"},
+		{"exit first", log, &one, 3, "fail code.claim_conflict"},
+		{"negative", log, &one, -1, "rejected code.counts_invalid"},
+	} {
+		c := tappass.CheckPassCount(tc.log, tc.exit, tc.claimed)
+		if c.Status+" "+c.Code != tc.want {
+			t.Errorf("%s: got %+v, want %s", tc.name, c, tc.want)
+		}
+	}
+}
