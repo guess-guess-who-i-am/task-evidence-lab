@@ -381,7 +381,9 @@ $('quote-batch-form').onsubmit = event => {
   checkQuoteBatch(rows('quote-batch-sources'), rows('quote-batch-claims'));
 };
 $('quote-batch-run').disabled = false;
-if (selectedId === 'batch-quote') {
+function enableQuoteCsv() {
+  if (location.hash !== '#batch-quote') return;
+  window.removeEventListener('hashchange', enableQuoteCsv);
   const csvForm = $('quote-csv-form'), csvRun = $('quote-csv-run');
   const labels = quoteBatchEnglish ? ['Sources CSV','Quotations CSV'] : ['来源 CSV','引文 CSV'];
   const error = detail => {
@@ -389,7 +391,9 @@ if (selectedId === 'batch-quote') {
     quoteBatchResult.focus();
   };
   csvForm.oninput = clearQuoteBatchResult;
-  import('./vendor/csv-parse-6.1.0.mjs').then(({parse}) => {
+  const reader = 'vendor/csv-parse-6.1.0.mjs';
+  const url = URL.createObjectURL(new Blob([sourceBundle[reader]], {type:'text/javascript'}));
+  import(url).finally(() => URL.revokeObjectURL(url)).then(({parse}) => {
     async function readTable(file, [first, second], label) {
       try {
         if (file.size > 4 * 1024 * 1024) throw Error('> 4 MiB');
@@ -425,6 +429,8 @@ if (selectedId === 'batch-quote') {
     csvRun.disabled = false;
   }).catch(() => error(quoteBatchEnglish ? 'reload the page to load the CSV reader.' : '请重新加载页面以打开 CSV 读取器。'));
 }
+window.addEventListener('hashchange', enableQuoteCsv);
+enableQuoteCsv();
 const bookingResult = $('booking-result');
 $('booking-form').oninput = () => { bookingResult.textContent = ''; };
 $('booking-form').onsubmit = event => {
