@@ -196,7 +196,35 @@ Use `guess-guess-who-i-am/task-evidence-lab@action-v1.1.0` in the checked-out wo
     quotes-csv: examples/quotes.csv
 ```
 
-The archived TAP log uses the same pass-count comparison as `node cli.mjs --tap`. Skipped tests do not count as passes; disagreement fails and agreement alone returns `needs_evidence`. The CSV pair uses `id,text` and `source_id,quote`, with 1–100 records per UTF-8 file and unique source IDs. Matching text must occur verbatim in the cited source; a match returns `needs_evidence`, and a wrong or unknown source fails. `rows` counts quotation rows (one for TAP); the log identifies the physical line where each quotation starts. Each file may be up to 4 MiB and must resolve to a regular file inside the checkout. Evaluated records still use the same exit rules: only `pass` exits 0. To inspect `status` in a later CI step, use `continue-on-error: true` on the checker and enforce your policy using its outputs. Invalid file groups or unreadable/malformed raw files produce no outputs and fail the step.
+The archived TAP log uses the same pass-count comparison as `node cli.mjs --tap`. Skipped tests do not count as passes; disagreement fails and agreement alone returns `needs_evidence`. The CSV pair uses `id,text` and `source_id,quote`, with 1–100 records per UTF-8 file and unique source IDs. Matching text must occur verbatim in the cited source; a match returns `needs_evidence`, and a wrong or unknown source fails. `rows` counts quotation rows (one for TAP); the log identifies the physical line where each quotation starts. Each file may be up to 4 MiB and must resolve to a regular file inside the checkout. In the default strict audit, only `pass` exits 0. To inspect `status` in a later CI step, use `continue-on-error: true` on the checker and enforce your policy using its outputs. Invalid file groups or unreadable/malformed raw files produce no outputs and fail the step.
+
+#### Opt in to file consistency checks
+
+With `action-v1.2.0`, paste either step under `steps:` after checkout. Use workspace-relative paths. The downloaded two-job workflow still pins `action-v1.1.0` and demonstrates the default strict audit.
+
+Use the sample `examples/ci/archived.tap` with a reported pass count of 1. The check reads the top-level Node TAP summary (such as `# tests`, `# pass`, `# fail` and category totals). It excludes skips from passes, does not require a TAP header or plan, and does not authenticate the full log.
+
+```yaml
+- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.2.0
+  with:
+    tap-file: examples/ci/archived.tap
+    reported-pass: '1'
+    consistency-only: 'true'
+```
+
+The sample `examples/quotes.csv` contains deliberate failures. To try a matching case, keep just its header and first quotation: `head -n 2 examples/quotes.csv > examples/quotes-matching.csv`.
+
+```yaml
+- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.2.0
+  with:
+    sources-csv: examples/sources.csv
+    quotes-csv: examples/quotes-matching.csv
+    consistency-only: 'true'
+```
+
+The step exits 0 only when a complete TAP summary has at least one pass, no failures or cancellations, and matches the reported pass count, or when every quotation appears verbatim in the text for its own source ID. Every CSV source row needs a nonblank ID and text, even if it is not cited. A successful consistency check still outputs `status: needs_evidence`; matching files do not prove the tests ran or that a quotation supports a claim in context.
+
+Use the exact string `'true'` to opt in. Omitting `consistency-only` or setting it to `'false'` keeps the strict audit, where `needs_evidence` exits 1. Other values are rejected. The legacy JSON `file:` input cannot use this mode.
 
 [Maintainer checks](.github/workflows/verify.yml) · [Public execution history](https://github.com/guess-guess-who-i-am/task-evidence-lab/actions/workflows/verify.yml). The checker does not validate log authenticity, infer semantic entailment, or contact a scheduling service.
 

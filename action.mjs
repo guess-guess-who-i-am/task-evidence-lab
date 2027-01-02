@@ -19,11 +19,19 @@ async function readInput(root, file, limit) {
 // Only print known status values and rule identifiers. Never echo input, commands or paths.
 async function check() {
   const {INPUT_FILE: file, 'INPUT_TAP-FILE': tap, 'INPUT_REPORTED-PASS': reported,
-    'INPUT_SOURCES-CSV': sources, 'INPUT_QUOTES-CSV': quotes} = process.env;
+    'INPUT_SOURCES-CSV': sources, 'INPUT_QUOTES-CSV': quotes,
+    'INPUT_CONSISTENCY-ONLY': consistency = 'false'} = process.env;
+  const consistencyOnly = consistency === 'true';
+  if ((!consistencyOnly && consistency !== 'false') || (consistencyOnly && file)) {
+    console.error("consistency-only accepts only 'true' or 'false'; 'true' requires TAP or CSV inputs.");
+    process.exitCode = 1;
+    return;
+  }
   if (Number(Boolean(file)) + Number(Boolean(tap || reported)) + Number(Boolean(sources || quotes)) !== 1) throw Error();
   const root = await realpath(process.env.GITHUB_WORKSPACE);
   const read = file => readInput(root, file, 4 * 1024 * 1024);
   let result, rows;
+  let consistent = false;
   if (file) {
     const input = JSON.parse((await readInput(root, file, 8 * 1024 * 1024)).toString('utf8'));
     result = evaluate(input);
@@ -34,12 +42,15 @@ async function check() {
     const {status, code} = compareTap(log, {pass: Number(reported)});
     result = {status, checks: [{status, code: `code.${code}`}]};
     rows = 1;
+    consistent = code === 'boundary';
   } else {
     if (!sources || !quotes) throw Error();
     const decoder = new TextDecoder('utf-8', {fatal: true});
     const [a, b] = await Promise.all([read(sources), read(quotes)]);
-    result = compareQuoteFiles(decoder.decode(a), decoder.decode(b));
+    result = compareQuoteFiles(decoder.decode(a), decoder.decode(b), {requireNonemptySources: consistencyOnly});
     rows = result.reports.length;
+    consistent = rows > 0 && result.reports.every(({checks}) =>
+      checks.length === 1 && checks[0].code === 'citation.exact_match');
   }
   console.log(`TaskEvidence Lab ${VERSION}: ${result.status} (${rows} records)`);
   for (const row of result.reports ?? [result]) {
@@ -48,7 +59,7 @@ async function check() {
     console.log(`Row ${row.row ?? 1}: ${row.status} ${[...issues].slice(0, 12).join(', ')}`);
   }
   await appendFile(process.env.GITHUB_OUTPUT, `status=${result.status}\nrows=${rows}\n`);
-  if (result.status !== 'pass') process.exitCode = 1;
+  if (!(consistencyOnly ? consistent : result.status === 'pass')) process.exitCode = 1;
 }
 check().catch(() => {
   console.error(process.env.INPUT_FILE && !['TAP-FILE', 'REPORTED-PASS', 'SOURCES-CSV', 'QUOTES-CSV'].some(key => process.env['INPUT_' + key])

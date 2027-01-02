@@ -16,6 +16,10 @@ inputs:
   quotes-csv:
     description: Workspace-relative UTF-8 quotation CSV with header source_id,quote
     required: false
+  consistency-only:
+    description: 'Use true to gate on matching TAP counts or exact CSV quotations. The evidence status is unchanged.'
+    required: false
+    default: 'false'
 outputs:
   status:
     description: pass, fail, needs_evidence or rejected

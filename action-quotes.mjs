@@ -10,10 +10,10 @@ function readTable(csv, first, second) {
   return rows;
 }
 
-export function compareQuoteFiles(sources, quotes) {
+export function compareQuoteFiles(sources, quotes, {requireNonemptySources = false} = {}) {
   const texts = new Map();
   for (const {record: [id, text]} of readTable(sources, 'id', 'text')) {
-    if (texts.has(id)) throw Error();
+    if (texts.has(id) || (requireNonemptySources && (!id.trim() || !text.trim()))) throw Error();
     texts.set(id, text);
   }
   const reports = readTable(quotes, 'source_id', 'quote').map(({record: [id, quote], info, raw}) => {

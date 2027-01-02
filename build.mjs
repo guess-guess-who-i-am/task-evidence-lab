@@ -290,11 +290,27 @@ for(const [src,dest] of [
   ...['examples/ci/archived.tap','examples/sources.csv','examples/quotes.csv'].map(file=>[file,file])
 ]) await copyFile(path.join(root,src),path.join(root,'dist',dest));
 const actionBody=`<p>Download the <a href="../${workflowDownload}" download>complete workflow YAML</a>. Copy it to <code>.github/workflows/</code> on your repository’s default branch. Put the sample files below under <code>examples/</code> at the paths shown. In <strong>Actions → Check archived TAP and quotation CSVs</strong>, choose <strong>Run workflow</strong>. Both jobs use TaskEvidence Lab’s <code>action-v1.1.0</code>, pinned by commit in the YAML.</p>
+<h2>Opt in to file consistency checks</h2>
+<p>With <code>action-v1.2.0</code>, paste either step under <code>steps:</code> after checkout. Use workspace-relative paths. The downloaded two-job workflow still pins <code>action-v1.1.0</code> and demonstrates the default strict audit.</p>
+<p>Use the sample <code>examples/ci/archived.tap</code> with a reported pass count of 1. The check reads the top-level Node TAP summary (such as <code># tests</code>, <code># pass</code>, <code># fail</code> and category totals). It excludes skips from passes, does not require a TAP header or plan, and does not authenticate the full log.</p>
+<pre><code>- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.2.0
+  with:
+    tap-file: examples/ci/archived.tap
+    reported-pass: '1'
+    consistency-only: 'true'</code></pre>
+<p>The sample <code>examples/quotes.csv</code> contains deliberate failures. To try a matching case, keep just its header and first quotation: <code>head -n 2 examples/quotes.csv &gt; examples/quotes-matching.csv</code>.</p>
+<pre><code>- uses: guess-guess-who-i-am/task-evidence-lab@action-v1.2.0
+  with:
+    sources-csv: examples/sources.csv
+    quotes-csv: examples/quotes-matching.csv
+    consistency-only: 'true'</code></pre>
+<p>The step exits 0 only when a complete TAP summary has at least one pass, no failures or cancellations, and matches the reported pass count, or when every quotation appears verbatim in the text for its own source ID. Every CSV source row needs a nonblank ID and text, even if it is not cited. A successful consistency check still outputs <code>status: needs_evidence</code>; matching files do not prove the tests ran or that a quotation supports a claim in context.</p>
+<p>Use the exact string <code>'true'</code> to opt in. Omitting <code>consistency-only</code> or setting it to <code>'false'</code> keeps the strict audit, where <code>needs_evidence</code> exits 1. Other values are rejected. The legacy JSON <code>file:</code> input cannot use this mode.</p>
 <h2>Reconcile a reported pass count with archived TAP</h2>
 <p>Save <a href="../examples/ci/archived.tap" download>archived.tap</a> as <code>examples/ci/archived.tap</code>. One test passed and one was skipped. Reporting <code>2</code> passes gives <code>fail</code> (<code>code.counts_mismatch</code>); reporting <code>1</code> gives <code>needs_evidence</code> (<code>code.boundary</code>). An archive with matching counts does not prove the tests ran.</p>
 <h2>Check each quotation against its cited source ID</h2>
 <p>Save <a href="../examples/sources.csv" download>sources.csv</a> and <a href="../examples/quotes.csv" download>quotes.csv</a> under <code>examples/</code>. The headers are <code>id,text</code> and <code>source_id,quote</code>. The original example gives <code>fail</code>: line 2 matches verbatim, line 3 cites the wrong source, and line 4 names an unknown ID. The second check takes just the header and first quotation; it gives <code>needs_evidence</code>. An exact match does not establish context or support for a claim.</p>
-<p>Both statuses exit 1. The demo checks the actual failure outcome, <code>status</code> and <code>rows</code>; open the Action step logs to see the original decisions. For your own inputs use workspace-relative paths, a complete Node TAP archive with a reported pass count, or two UTF-8 CSV files with unique source IDs and 1–100 data rows per file. Remove the sample-only steps and assertions; omit <code>continue-on-error</code> to stop the job on a non-pass. The Action reads the supplied files without rerunning tests or fetching sources.</p>`;
+<p>In the downloaded strict audit workflow, both statuses exit 1. The demo checks the actual failure outcome, <code>status</code> and <code>rows</code>; open the Action step logs to see the original decisions. For your own inputs use workspace-relative paths, an archived Node TAP summary with a reported pass count, or two UTF-8 CSV files with unique source IDs and 1–100 data rows per file. Remove the sample-only steps and assertions; omit <code>continue-on-error</code> to stop the job on a non-pass. The Action reads the supplied files without rerunning tests or fetching sources.</p>`;
 await writeFile(path.join(root,'dist',actionGuidePath),documentPage(actionGuideTitle,actionGuidePath,actionBody,{
   lang:'en',about:'GitHub Actions evidence checks',description:'Copy a pinned workflow and sample files to reconcile reported TAP pass counts and check exact quotations by source ID.',
   nav:`<nav>${link('../','TaskEvidence Lab')} · ${link(path.basename(enCiPath),'TAP guide')} · ${link(path.basename(enQuotePath),'CSV guide')}</nav>`
