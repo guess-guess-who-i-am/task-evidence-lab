@@ -44,23 +44,33 @@ For your own archive, skip `printf` and supply the file path and reported pass c
 
 ## Local MCP server: check quotes against sources and verify saved test reports
 
-With Claude Code and Node.js 22+, install the local MCP server and skill together from your shell:
+**Desktop installation.** [Download TaskEvidence Lab (MCPB 1.0.1)](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.1/task-evidence-lab.mcpb) and open it in a client that supports MCP bundles. In [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), go to Settings → Desktop app → Manage (next to Extensions) → Advanced settings → Install Extension and select the `.mcpb` file. One installation provides both checks below.
 
-```sh
-claude plugin install task-evidence-lab --marketplace guess-guess-who-i-am/task-evidence-lab
-```
-
-[Download TaskEvidence Lab for MCP](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/mcp-v1.0.1/task-evidence-lab.mcpb) or clone this repository and configure your stdio client with Node.js 22+:
+**Manual stdio setup.** Alternatively, clone this repository, install Node.js 22+ and replace the example path with the absolute path to `mcp.mjs` in your client's configuration:
 
 ```json
 {"mcpServers":{"task-evidence-lab":{"command":"node","args":["/absolute/path/to/task-evidence-lab/mcp.mjs"]}}}
 ```
 
-**Batch quotation checker.** Call `verify_quotes` with the following arguments. For 1–100 unique source IDs and 1–100 quotes, the first row below matches, the second is attributed to the wrong excerpt and the third refers to an unknown source. A match here means literal occurrence only. For review labels use `check_evidence` instead.
+**Claude Code alternative.** With Node.js 22+, install the local MCP server and skill together from your shell:
+
+```sh
+claude plugin install task-evidence-lab --marketplace guess-guess-who-i-am/task-evidence-lab
+```
+
+**[Check quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/citation-support-records-en.html#mcp).** Call `verify_quotes` with 1–100 sources with unique IDs and 1–100 quotes. Only A contains “Five”. B exists but lacks the text (`citation.quote_mismatch`); Z is missing (`citation.unknown_evidence`). A match means an exact, contiguous occurrence in the cited excerpt. For review labels use `check_evidence` instead.
 
 ```json
 {"sources":[{"id":"A","text":"Five tasks."},{"id":"B","text":"Two tasks."}],"quotes":[{"sourceId":"A","quote":"Five"},{"sourceId":"B","quote":"Five"},{"sourceId":"Z","quote":"Five"}]}
 ```
+
+**[Compare archived TAP counts](https://guess-guess-who-i-am.github.io/task-evidence-lab/guides/code-test-records-en.html#mcp).** Call `check_test_report` with the saved Test Anything Protocol (TAP) summary text and the reported pass and fail counts. It checks this record, not the current test session. No rerun, exit code or outcome claim is needed:
+
+```json
+{"record":{"log":"# tests 1\n# pass 1\n# fail 0","tests":{"passed":2,"failed":0}}}
+```
+
+The log shows one pass, not two (`fail`, `code.counts_mismatch`). Change `passed` to `1`: the counts agree, but the record still returns `needs_evidence`. A TAP plan and test lines alone lack a supported summary (`code.log_unrecognized`); neither case proves a pass.
 
 **CI false pass check.** Call `check_test_report` with a saved TAP or Node.js summary, counts, exit code and claim. This input returns `fail` with `code.outcome_conflict` despite exit code 0:
 
