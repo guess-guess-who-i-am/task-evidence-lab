@@ -6,8 +6,12 @@
 
 ## Check saved files locally
 
+[Download the standalone HTML checker](https://github.com/guess-guess-who-i-am/task-evidence-lab/releases/download/offline-328ecea/TaskEvidence-Lab.html). Open the saved file in your browser to check TAP and CSV files without a network connection or installation.
+
 - [Check a CI pass count against a Node.js TAP file](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#single-ci-log). Select the archived log and enter the reported pass count. Two passes and one skip contradict a claim of three passes. Or use Node.js 22+ from this checkout: `node cli.mjs --tap report.tap --pass 3`. No rerun required; agreement does not prove execution.
 - [Verify CSV quotations by source ID](https://guess-guess-who-i-am.github.io/task-evidence-lab/?lang=en#batch-quote). Select [sources.csv](examples/sources.csv) and [quotes.csv](examples/quotes.csv). The example flags a wrong source on line 3 and an unknown ID on line 4. A verbatim match still needs context review. [Run the same files with Python alone](guides/python-csv-quote-check.md).
+
+For local MCP clients, see the independent Glama tool reference for [archived test report input](https://glama.ai/mcp/servers/guess-guess-who-i-am/task-evidence-lab/tools/check_test_report) and [quotation input](https://glama.ai/mcp/servers/guess-guess-who-i-am/task-evidence-lab/tools/verify_quotes).
 
 ### Python: verify quotations in two CSV files by source ID
 
@@ -90,12 +94,14 @@ The log shows one pass, not two (`fail`, `code.counts_mismatch`). Change `passed
 
 ## Go: verify quotations by source ID and check saved TAP reports
 
-Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0` (Go 1.22+). Once installed, these checks work offline without Node.js or a JSON envelope.
+Install with `go get github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0` (Go 1.22+). Once installed, these checks work offline without Node.js or a JSON envelope.
 
 | If you have… | Call | Result and limits |
 |---|---|---|
-| A CI pass claim with reported counts, exit code and an archived Node-style TAP summary | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#Check) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/tappass#example-Check)) | Compares tests, pass and fail counts. Claiming 3 passes when TAP shows 2 passes and 1 skip returns `code.counts_mismatch` even at exit zero. It never certifies a pass. |
-| Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#CheckCSV) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.5.0/quotecheck#example-CheckCSV)) | Reports each quotation’s starting line, source ID and exact-match verdict. On line 3, `b,Five` fails with `citation.quote_mismatch`: only source `a` contains `Five`. This is not a semantic check. |
+| Only a reported pass count and an archived Node.js TAP log | [tappass.CheckPassCount](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/tappass#CheckPassCount) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/tappass#example-CheckPassCount)) | `tappass.CheckPassCount(log, nil, 3)` checks the root `# pass` count without requiring totals or failures. With 2 passes and 1 skip, claiming 3 returns `code.counts_mismatch`; claiming 2 still returns `needs_evidence`. Use `nil` for an unknown exit code. |
+| An archived Node.js TAP log and all three reported counts: tests, passes and failures | [tappass.Check](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/tappass#Check) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/tappass#example-Check)) | Compares all three counts, including explicit zeros. A mismatch can fail the check even at exit zero. It never certifies a pass. |
+| Paragraph text already loaded in Go, with each exact quote assigned a source ID | [evidence.CheckQuotes](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0#CheckQuotes) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0#example-CheckQuotes)) | Pass a `map[string]string` and `[]evidence.Quotation`; no CSV, Node.js or network needed. Returns the verdicts in input order and distinguishes wrong text from an unknown source ID. A literal match still needs human review. |
+| Two CSV exports of source texts and quotations | [quotecheck.CheckCSV](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/quotecheck#CheckCSV) ([Run example](https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0/quotecheck#example-CheckCSV)) | Reports each quotation’s starting line, source ID and exact-match verdict. On line 3, `b,Five` fails with `citation.quote_mismatch`: only source `a` contains `Five`. This is not a semantic check. |
 
 ### Run the checks on your own TAP or CSV files
 
@@ -119,7 +125,7 @@ task-evidence-files csv sources.csv quotes.csv
 
 ### Go library examples
 
-Use `id,text` and `source_id,quote` headers in that order, one CSV per table. Quoted newlines are allowed. Duplicate source IDs or malformed CSV stop the import. For CI pass claims, supply one log per call; missing counters aren't zeros. See the examples above or run both from your module:
+Use `id,text` and `source_id,quote` headers in that order, one CSV per table. Quoted newlines are allowed. Duplicate source IDs or malformed CSV stop the import. For CI pass claims, supply one log per call; missing counters aren't zeros. Run all three examples from your module:
 
 ```sh
 go test -v -run '^Example' github.com/guess-guess-who-i-am/task-evidence-lab/tappass github.com/guess-guess-who-i-am/task-evidence-lab/quotecheck

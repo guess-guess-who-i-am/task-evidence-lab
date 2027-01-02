@@ -56,7 +56,8 @@ const tapCheck={
     'The job exited with 0 and reported three passes. The archive says # tests 3, # pass 2, # fail 0 and # skipped 1. A skip is not a pass. Calling tappass.Check(log, &exit, tappass.Counts{Tests: 3, Pass: 3, Fail: 0}) returns fail code.counts_mismatch.',
     'Supply one Node-style TAP log and use nil for an unknown exit code. Negative claims are rejected. A nonzero exit or explicit log failure takes priority. Even in a truncated summary, available root counts are compared; missing counts are not zeros. Agreement still returns needs_evidence and cannot prove the tests passed.']
 };
-const runExampleUrl=task=>`https://pkg.go.dev/${REPOSITORY.replace('https://','')}@v1.5.0/${task.pkg}#example-${task.example.replace(/^Example/,'')}`;
+const runExampleUrl=(task,tag='v1.5.0')=>`https://pkg.go.dev/${REPOSITORY.replace('https://','')}@${tag}/${task.pkg}#example-${task.example.replace(/^Example/,'')}`;
+const passCountUrl=runExampleUrl({pkg:tapCheck.pkg,example:'ExampleCheckPassCount'},'v1.7.0');
 function packageExample(task,lang){
   const [heading,input,result]=task[lang];
   const tag='v1.5.0';
@@ -91,6 +92,7 @@ for(const guide of GUIDES){
     const example=packageExample(task,'zh');
     const browserCsv = localized ? `<p>${link('../index.html#batch-quote','在浏览器选择两份 CSV')}。来源表用 <code>id,text</code>，引文表用 <code>source_id,quote</code>；各最多 100 行记录。文件不上传，结果按引文起始行定位，逐字匹配仍须人工查看上下文。</p>` : '';
     if(localized) markdown+=`\n[在浏览器选择两份 CSV](${BASE_URL}index.html#batch-quote)。来源表用 \`id,text\`，引文表用 \`source_id,quote\`；各最多 100 行记录。文件不上传，逐字匹配仍须人工查看上下文。\n`;
+    if(guide===ciGuide) actions+=`<p>报告只写了通过数？用 Go ${link(passCountUrl,'核对归档 TAP 的通过数（v1.7.0 示例）')}。归档中 2 项通过、1 项跳过。跳过不算通过，所以 <code>tappass.CheckPassCount(log, nil, 3)</code> 返回 <code>fail</code>。报 2 项则返回 <code>needs_evidence</code>：计数相符不能证明测试运行过。退出码未知时传 <code>nil</code>，无需补填总数或失败数。</p>`;
     body=`<p>${esc(guide.description)}</p>${browserCsv}<p>${link('#'+task.pkg,localized?'Go 示例：比对两份 CSV':'Go 示例：核对 TAP 计数')}</p>`+actions+body;
     body+=example.html;
     markdown+=example.markdown;
@@ -150,11 +152,12 @@ const englishBody=`<p>${esc(intro)}</p>
 <li><code>fail</code>: set the label to <code>unsupported</code>, even though the quote matches.</li></ul>
 <p>Start each edit from the original sample. A pass means the supplied record meets the record rules. The tool does not verify the reviewer’s identity or decide whether the passage supports the claim.</p>
 <h2 id="mcp">Verify quotations by source ID with local MCP</h2>
-<p>${mcpInstall} Call <code>verify_quotes</code> with 1–100 sources (unique IDs) and 1–100 quotations:</p>
+<p>${mcpInstall} Call <code>verify_quotes</code> with 1–100 sources (unique IDs) and 1–100 quotations: See the <a href="https://glama.ai/mcp/servers/guess-guess-who-i-am/task-evidence-lab/tools/verify_quotes">tool input schema on Glama</a>.</p>
 <pre><code>{"sources":[{"id":"A","text":"Five tasks."},{"id":"B","text":"Two tasks."}],"quotes":[{"sourceId":"A","quote":"Five"},{"sourceId":"B","quote":"Five"},{"sourceId":"Z","quote":"Five"}]}</code></pre>
 <p>Only A contains “Five” (<code>citation.exact_match</code>). B exists but lacks the word (<code>citation.quote_mismatch</code>); Z is absent (<code>citation.unknown_evidence</code>). The batch returns <code>fail</code>. Exact text in the cited source does not establish support for a claim.</p>
 ${packageExample(csvCheck,'en').html}
 <h2 id="go">Check quotations by source ID in Go</h2>
+<p>Already have paragraph IDs and text in memory? ${link('https://pkg.go.dev/github.com/guess-guess-who-i-am/task-evidence-lab@v1.7.0#example-CheckQuotes','Run the fixed Go v1.7.0 example')}. Supply your existing map of excerpts directly; no CSV or Node.js is needed.</p>
 <p>Pass a map of excerpts and an ordered list of quotations to <code>evidence.CheckQuotes</code>. Each result corresponds to the same row in the input. This example checks “Five” against three source IDs.</p>
 <pre><code>sources := map[string]string{"a": "Five tasks.", "b": "Two tasks."}
 quotes := []evidence.Quotation{
@@ -180,6 +183,7 @@ const readmeBody=`<p>核心版本 ${VERSION}；站点修订 ${SITE_REVISION}。�
 const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. Neither check reruns the tests.</p>
 <p>${link('../index.html?lang=en#'+ciGuide.action.target,'Open the CI test log checker')} · <a href="#tappass">Compare TAP counts in Go</a> · <a href="#go">Check a pass claim in Go</a></p>
 <p><a href="#mcp">Compare an archived TAP summary with reported counts using local MCP</a></p>
+<p>Only the pass count was reported? ${link(passCountUrl,'Check it against archived TAP in Go (v1.7.0 example)')}. With two passes and one skip, <code>tappass.CheckPassCount(log, nil, 3)</code> returns <code>fail</code> because the skip does not count. Reporting two returns <code>needs_evidence</code>: matching counts cannot prove the tests ran. Use <code>nil</code> for an unknown exit code. No total or failure count is required.</p>
 <h2>Check a saved test log</h2><ol><li>Paste a log or test summary. Select TAP or Node.js spec if you know the format.</li><li>Enter the reported passes, failures, exit code and overall result. Fill Task, Original command and Recorded environment from the saved record. A passing result requires all of these fields and a recognized log summary. Leave unknown fields blank; missing details can give Needs evidence.</li><li>Click Check this log. Read the status and rule codes or download a JSON report.</li></ol>
 <h2>Reproduce a contradiction</h2><p>Click Run synthetic contradiction example. The saved summary says:</p><pre># tests 1
 # pass 0
@@ -187,7 +191,7 @@ const ciBody=`<p>${esc(CI_GUIDE_EN.description)} A skipped test is not a pass. N
 <p>The record claims one pass, zero failures, exit code 0 and a passed result. The report shows <code>fail</code>, with <code>code.counts_mismatch</code> and <code>code.outcome_conflict</code>. A log alone in an unsupported format can show <code>needs_evidence</code>.</p>
 <h2>Limits</h2><p>The checker does not rerun code, authenticate the log or prove patch correctness or test coverage. Passing means the supplied record meets the implemented rules. The form does not interpret arbitrary test formats.</p>
 <h2 id="mcp">Check archived TAP counts with local MCP</h2>
-<p>${mcpInstall} Call <code>check_test_report</code> with the saved TAP or Node.js summary and the reported pass and fail counts:</p>
+<p>${mcpInstall} Call <code>check_test_report</code> with the saved TAP or Node.js summary and the reported pass and fail counts (<a href="https://glama.ai/mcp/servers/guess-guess-who-i-am/task-evidence-lab/tools/check_test_report">tool input schema on Glama</a>):</p>
 <pre><code>{"record":{"log":"# tests 1\\n# pass 1\\n# fail 0","tests":{"passed":2,"failed":0}}}</code></pre>
 <p>The log shows one pass, but the report claims two. The result is <code>fail</code> with <code>code.counts_mismatch</code>. No exit code or outcome is needed to detect this conflict. Matching counts alone do not prove a pass. The server neither reruns tests nor authenticates the log.</p>
 ${packageExample(tapCheck,'en').html}
